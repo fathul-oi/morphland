@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>Pengaturan Morph</title><style>body{background:#15171b;color:#fbf0d9;font:14px Segoe UI,sans-serif;padding:16px}label{display:flex;justify-content:space-between;margin:12px 0}input,select{width:130px}button{background:#159b8f;color:white;border:0;border-radius:10px;padding:8px 12px}</style>
+<h2>Pengaturan</h2><div id=f></div><p><button id=up>Cek pembaruan</button></p><p><button id=sh>Kirim File: nyalakan / matikan</button> <button id=fo>Buka folder</button></p><p id=st>Server mati</p><img id=qr><p>Uji Sekarang: <button data-k=drink>Minum</button> <button data-k=move>Gerak</button> <button data-k=prayer>Shalat</button></p>
+<script>const {ipcRenderer:ipc}=require('electron');
+ipc.invoke('get').then(c=>{for(const [k,n,o] of [['autostart','Jalan saat login'],['mini','Mulai tersembunyi'],['sound','Suara maskot'],['style','Gaya maskot',['3d','flat','neon']],['accent','Warna aksen',['#2cc7bd','#ee6c2f','#e4533f','#a970ff']],['size','Ukuran pulau (%)'],['musicShow','Selalu tampil saat musik'],['model','Model tampilan',['notch','dynamic','bubble']],['hide','Sembunyi otomatis (detik)'],['drink','Minum (menit)'],['move','Gerak (menit)'],['snooze','Tunda (menit)'],['city','Kota shalat',['Karawang','Jakarta','Bandung','Surabaya','Medan','Makassar']],['anger','Marah setelah (sentuhan)'],['eye','Jangkauan mata (px)']]){
+ const l=document.createElement('label'),i=document.createElement(o?'select':'input');
+ if(o){o.forEach(v=>i.add(new Option(v)));i.value=c[k]}else if(typeof c[k]=='boolean'){i.type='checkbox';i.checked=c[k]}else{i.type='number';i.min=1;i.value=c[k]}
+ i.onchange=()=>{const v=i.type=='checkbox'?i.checked:i.type=='number'?(k=='size'?Math.min(115,Math.max(70,+i.value||100)):Math.max(1,+i.value||c[k])):i.value;ipc.send('save',{[k]:v})};
+ l.append(n,i);f.append(l)}});
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>ipc.send('test',b.dataset.k));up.onclick=()=>ipc.send('update');fo.onclick=()=>ipc.send('folder');
+sh.onclick=async()=>{const r=await ipc.invoke('share');qr.src=r?.qr||'';st.textContent=!r?'Server mati':r.error||'Pindai dengan HP di Wi-Fi yang sama. Jika Windows Firewall bertanya, izinkan jaringan Private. '+r.url};
+</script>

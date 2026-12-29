@@ -1,0 +1,3 @@
+- Timer, kontrol media, volume, kecerahan
+- Gaya maskot, warna aksen, ukuran pulau, suara
+- Mulai tersembunyi
