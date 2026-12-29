@@ -1,3 +1,4 @@
-node_modules/
-dist/
-*.exe
+/target/
+Morph-Setup.exe
+*.log
+.DS_Store
