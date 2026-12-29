@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;overflow:hidden;font:13px Segoe UI,sans-serif;color:#fff;user-select:none}
+.bar{display:flex;gap:16px;height:28px;align-items:center;padding:0 12px;background:#1c1e24cc}.bar span{cursor:pointer}#r{margin-left:auto}
+#d{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:6px 10px;background:#ffffff55;border-radius:18px;align-items:flex-end;transition:.25s}
+.i{cursor:pointer;text-align:center;height:52px}.i img{width:42px;height:42px;transition:.12s;transform-origin:bottom}.i:hover img{transform:scale(1.5)}.i:has(+.i:hover) img,.i:hover+.i img{transform:scale(1.2)}
+.i i{display:block;width:4px;height:4px;border-radius:2px;margin:auto}.run i{background:#111}.away{bottom:-62px!important}</style><div id=r0></div><script>
+const R=document.getElementById('r0');
+const {ipcRenderer:ipc}=require('electron'),q=new URLSearchParams(location.search).get('q');let c={},pass=true,over=false;
+if(q=='bar'){R.className='bar';R.innerHTML='<b>Morph</b><span id=s>Pengaturan</span><span id=f>Berkas Kiriman</span><span id=r></span>';s.onclick=()=>ipc.send('open');f.onclick=()=>ipc.send('folder');
+ const t=async()=>{let b='';try{b='🔋 '+Math.round((await navigator.getBattery()).level*100)+'%   '}catch{}r.textContent=b+new Date().toLocaleString('id-ID',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};t();setInterval(t,5000)}
+else{R.id='d';ipc.on('apps',(e,l)=>{R.replaceChildren(...[{name:'Pengaturan Morph',icon:'morph-icon.png',set:1},...l].map(a=>{const x=document.createElement('div');x.className='i'+(a.pid?' run':'');x.title=a.name;x.innerHTML='<img><i></i>';x.firstChild.src=a.icon||'morph-icon.png';x.onclick=()=>a.set?ipc.send('open'):ipc.send('dock',a);return x}))})}
+ipc.on('cfg',(e,n)=>{c=n;if(q=='dock')R.classList.toggle('away',c.dockhide&&!over)});ipc.invoke('get').then(x=>{c=x;if(q=='dock'&&c.dockhide)R.classList.add('away')});
+onmousemove=e=>{over=!!e.target.closest('#d,.bar');if(q=='dock')R.classList.toggle('away',c.dockhide&&!over);if(pass==over){pass=!over;ipc.send('pass',pass)}};
+document.onmouseleave=()=>{over=false;pass=true;ipc.send('pass',true);if(q=='dock'&&c.dockhide)R.classList.add('away')};
+</script>

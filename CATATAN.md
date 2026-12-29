@@ -1,3 +1,3 @@
-- Timer, kontrol media, volume, kecerahan
-- Gaya maskot, warna aksen, ukuran pulau, suara
-- Mulai tersembunyi
+- Maskot dan animasi minum, peregangan, shalat diperbarui
+- Menu ikon dan kartu di pulau, Pengaturan bersidebar
+- Mode macOS, deteksi musik, gaya maskot baru

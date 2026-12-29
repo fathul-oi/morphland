@@ -12,7 +12,5 @@ Unggah semua isi folder ini, termasuk `.github`. Repo harus **Public**. Actions 
 ## Jalankan lokal
 `npm install` lalu `npm start` (autostart hanya aktif pada versi terpasang). Log: `%APPDATA%\Morph\morph.log`.
 
-## Status
-Actions menjalankan uji aplikasi di Windows sebelum merilis; screenshot ada di artifact `screenshot`. Tombol ⋯ berisi timer, media, volume, dan kecerahan (layar laptop saja).
-
-Belum: mode macOS, judul/lirik dari aplikasi lain, gaya Pixel/Plush/Sticker, pilihan bahasa, maskot 3D seperti referensi.
+## Status 1.0.0
+Berbahasa Indonesia. Mode macOS mengubah jendela Morph dan menambah menu bar + Dock; judul jendela aplikasi lain tidak diubah demi keamanan. Lirik online bersifat opsional (judul dan artis dikirim ke lrclib.net). Fitur khusus Windows (media, Dock, volume, kecerahan) belum diuji di Windows. Maskot berupa vektor beranimasi, bukan render 3D seperti referensi.

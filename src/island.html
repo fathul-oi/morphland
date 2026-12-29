@@ -1,27 +1,35 @@
 <!doctype html><meta charset=utf-8><style>
 body{margin:0;overflow:hidden;font:13px Segoe UI,sans-serif;color:#fbf0d9;user-select:none}
-#isle{position:absolute;left:50%;top:0;transform:translateX(-50%);width:400px;background:#0c0d10;border-radius:0 0 30px 30px;padding:10px 14px;box-sizing:border-box;display:flex;gap:12px;align-items:center;box-shadow:0 6px 18px #0007;transition:.35s}
+#isle{position:absolute;left:50%;top:0;transform:translateX(-50%);width:440px;background:#0c0d10;border-radius:0 0 30px 30px;padding:10px 14px;box-sizing:border-box;display:flex;gap:12px;align-items:center;box-shadow:0 6px 18px #0007;transition:.35s}
 .dynamic #isle{top:12px;border-radius:30px}
 .hide #isle{top:0;transform:translate(-50%,calc(12px - 100%))}
 .bubble #isle{top:12px;width:104px;border-radius:52px;background:#0c0d1099;border:1px solid #fff5}
 .bubble #info{display:none}
-svg{width:76px;height:90px;flex:none;cursor:pointer}
-#info{flex:1}b{font-size:24px;color:#2cc7bd}mark{background:#ee6c2f;color:#fff;border-radius:4px}
+svg{width:84px;height:100px;flex:none;cursor:pointer}
+#info{flex:1;min-width:0}nav{display:flex;gap:2px;margin-bottom:6px}nav button{padding:3px 6px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}.card{background:#181a20;border-radius:14px;padding:8px}.card small{display:block;color:#9aa}.card b{display:block}button{margin:2px 1px}b{font-size:24px;color:#2cc7bd}mark{background:#ee6c2f;color:#fff;border-radius:4px}
 button{background:#23262d;color:inherit;border:0;border-radius:12px;padding:4px 8px;cursor:pointer}
 .ok{background:#159b8f}.no{background:#ee6c2f}
-</style><div id=isle><svg viewBox="0 0 120 140"><radialGradient id=clay cx=.35 cy=.3><stop offset=0 stop-color="#565a66"/><stop offset=.6 stop-color="#17181c"/></radialGradient>
-<g id=mat><rect x=8 y=124 width=104 height=14 rx=4 fill=#159b8f /></g>
-<g id=all><ellipse cx=44 cy=126 rx=12 ry=8 fill=#17181c /><ellipse cx=76 cy=126 rx=12 ry=8 fill=#17181c />
-<g id=body><ellipse id=skin cx=60 cy=74 rx=43 ry=52 fill=#17181c />
-<path d="M20 55Q24 22 60 22Q94 24 101 58Q90 62 86 46Q80 38 76 52Q68 60 64 40Q50 34 44 54Q38 62 35 52Q32 80 20 76Z" class=ac fill=#2cc7bd />
-<path d="M48 24Q66 18 80 29Q82 54 73 51Q68 38 62 42Q52 48 48 24Z" fill=#f7e6c1 /><path d="M78 28Q99 40 101 58Q90 62 88 45Z" fill=#e4533f />
-<g id=eyes><ellipse cx=45 cy=70 rx=11 ry=13 fill=white /><ellipse cx=76 cy=70 rx=11 ry=13 fill=white /><g id=pupil><circle class=ac cx=45 cy=70 r=8 fill=#149e99 /><circle class=ac cx=76 cy=70 r=8 fill=#149e99 /><circle cx=48 cy=67 r=3 fill=white /><circle cx=79 cy=67 r=3 fill=white /></g></g>
-<circle cx=31 cy=85 r=6 fill=#ee6c2f /><circle cx=90 cy=85 r=6 fill=#ee6c2f />
-<path id=mouth fill=#e4533f stroke=#e4533f stroke-width=3 />
-<circle cx=60 cy=108 r=12 fill=#ee6c2f /><text x=60 y=113 text-anchor=middle font-size=15 font-weight=900 fill=white>M</text></g>
-<path id=armL stroke="#3b3f4a" stroke-width=12 stroke-linecap=round fill=none /><path id=armR stroke="#3b3f4a" stroke-width=12 stroke-linecap=round fill=none />
-<g id=head><path d="M17 72C12 2 108 2 103 72" fill=none stroke="#2a2d35" stroke-width=7 /><rect x=8 y=58 width=17 height=30 rx=8 fill="#2cc7bd" /><rect x=95 y=58 width=17 height=30 rx=8 fill="#2cc7bd" /></g>
-<g id=glass><path d="M46 92H74L70 122H50Z" fill=#bdeeffaa stroke=white /><path d="M48 102H72L69 120H51Z" fill=#38b6e8 /></g></g></svg>
+</style><div id=isle><svg viewBox="0 0 120 140"><defs>
+<radialGradient id=clay cx=.33 cy=.25 r=.85><stop offset=0 stop-color="#6a6e7b"/><stop offset=.35 stop-color="#25272e"/><stop offset=.85 stop-color="#0d0e11"/><stop offset=1 stop-color="#353843"/></radialGradient>
+<linearGradient id=sh x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="#fff" stop-opacity=.45/><stop offset=.6 stop-color="#fff" stop-opacity=0/></linearGradient>
+<filter id=px filterUnits=userSpaceOnUse x=0 y=0 width=120 height=140><feFlood x=1 y=1 width=2 height=2 /><feComposite width=4 height=4 /><feTile result=t /><feComposite in=SourceGraphic in2=t operator=in /><feMorphology operator=dilate radius=1.6 /></filter><filter id=fur><feTurbulence baseFrequency=.35 numOctaves=2 /><feDisplacementMap in=SourceGraphic scale=6 xChannelSelector=R yChannelSelector=G /></filter></defs>
+<g id=mat><path d="M14 122H106L116 139H4Z" fill=#159b8f stroke=#f7e6c1 stroke-width=2 /></g>
+<g id=all><ellipse cx=43 cy=127 rx=13 ry=9 fill="url(#clay)"/><ellipse cx=77 cy=127 rx=13 ry=9 fill="url(#clay)"/>
+<g id=body><path id=skin d="M60 20C93 20 106 49 106 80C106 111 87 126 60 126S14 111 14 80C14 49 27 20 60 20Z" fill="url(#clay)"/>
+<path class=ac d="M17 62C20 34 37 19 60 19C69 19 77 21 83 25C70 30 66 37 65 49C65 60 55 61 54 50C53 40 45 42 43 54C42 63 34 62 34 55C31 56 31 66 31 73C30 84 16 84 16 73Z" fill=#2cc7bd />
+<path d="M45 22C60 15 80 20 88 30C85 36 85 43 84 49C83 57 74 56 74 48C74 40 68 39 62 40C54 41 46 32 45 22Z" fill=#f7e6c1 />
+<path d="M78 23C95 30 104 46 104 62C104 70 96 69 95 61C94 50 88 52 87 43C86 35 82 28 78 23Z" fill=#e4533f />
+<path d="M22 56C26 33 44 22 62 22C50 27 32 35 22 56Z" fill="url(#sh)"/>
+<g id=gloss fill=white><ellipse cx=92 cy=94 rx=4 ry=12 opacity=.18 /><circle cx=30 cy=40 r=3 opacity=.8 /></g>
+<g id=eyes><ellipse cx=43 cy=72 rx=13 ry=15 fill=white /><ellipse cx=77 cy=72 rx=13 ry=15 fill=white /><g id=pupil><g class=ac fill=#149e99><circle cx=44 cy=73 r=10 /><circle cx=76 cy=73 r=10 /></g><circle cx=44 cy=74 r=5.5 fill=#06262a /><circle cx=76 cy=74 r=5.5 fill=#06262a /><g fill=white><circle cx=48 cy=68 r=3.5 /><circle cx=80 cy=68 r=3.5 /><circle cx=41 cy=78 r=1.6 /><circle cx=73 cy=78 r=1.6 /></g></g></g>
+<ellipse cx=27 cy=90 rx=7 ry=5 fill=#ee6c2f /><ellipse cx=93 cy=90 rx=7 ry=5 fill=#ee6c2f />
+<path id=mouth fill=#c7362c stroke=#c7362c stroke-width=3 stroke-linejoin=round />
+<circle cx=60 cy=111 r=12.5 fill=#ee6c2f /><ellipse cx=58 cy=105 rx=8 ry=3 fill=white opacity=.25 /><text x=60 y=116 text-anchor=middle font-size=15 font-weight=900 fill=white>M</text></g>
+<path id=armL stroke="#2b2e36" stroke-width=13 stroke-linecap=round fill=none /><path id=armR stroke="#2b2e36" stroke-width=13 stroke-linecap=round fill=none />
+<g id=head><path d="M17 72C12 2 108 2 103 72" fill=none stroke="#3b3f4a" stroke-width=7 /><g class=ac fill=#2cc7bd><rect x=7 y=58 width=18 height=32 rx=9 /><rect x=95 y=58 width=18 height=32 rx=9 /></g></g>
+<g id=glass><path d="M47 90H73L69 121H51Z" fill=#bdeeff88 stroke=white stroke-width=2 /><path d="M49 99H71L68 119H52Z" fill=#38b6e8 /><path d="M52 94L55 115" stroke=white stroke-width=2 opacity=.7 /></g></g>
+<g id=wave fill=none stroke=#f7e6c1 stroke-width=3 stroke-linecap=round><path d="M108 40q8 8 0 18M113 32q14 17 0 34"/></g>
+<g id=ok><circle cx=97 cy=30 r=16 fill=#22b35e /><path d="M89 30l6 6 11-12" fill=none stroke=white stroke-width=5 stroke-linecap=round /></g></svg>
 <div id=info></div></div><script>
 const {ipcRenderer:ipc}=require('electron'),$=id=>document.getElementById(id);
 let c,state='idle',until=0,pokes=[],eye=[0,0],idle=Date.now(),hover=false,open=false,pending=null,next={},done='';
@@ -30,7 +38,10 @@ let song=null,title='',lines=[];
 const playing=()=>song&&!song.paused;
 const esc=s=>s.replace(/[&<>]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[x]));
 function lyric(){const t=song.currentTime,i=lines.findLastIndex(l=>l[0]<=t);if(i<0)return '♪';const [a,x]=lines[i],end=lines[i+1]?.[0]??a+5,w=x.split(' '),n=Math.floor((t-a)/(end-a)*w.length);return w.map((v,j)=>j==n?`<mark>${esc(v)}</mark>`:esc(v)).join(' ')}
-ipc.on('play',(e,m)=>{song?.pause();song=new Audio(m.url);title=m.name;lines=[];for(const r of m.lrc.split('\n')){const x=r.replace(/\[[^\]]*\]/g,'').trim();for(const g of r.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g))lines.push([+g[1]*60+ +g[2],x])}lines.sort((a,b)=>a[0]-b[0]);song.ontimeupdate=render;song.onended=()=>{song=null;tick()};song.play().catch(()=>{title='File tidak bisa diputar';render()});idle=Date.now();tick()});
+function parse(t){lines=[];for(const r of t.split('\n')){const x=r.replace(/\[[^\]]*\]/g,'').trim();for(const g of r.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g))lines.push([+g[1]*60+ +g[2],x])}lines.sort((a,b)=>a[0]-b[0])}
+ipc.on('media',(e,m)=>{if(song?.local)return;if(!m.title){if(song){song=null;tick()}return}const fresh=!song||title!=m.title+' – '+m.artist;title=m.title+' – '+m.artist;const at=Date.now();song={paused:!m.on,get currentTime(){return m.pos+(this.paused?0:(Date.now()-at)/1000)},pause(){ipc.send('key','play')},play(){ipc.send('key','play')}};parse(m.lrc);if(fresh)idle=at;tick()});
+setInterval(()=>{if(playing()&&!song.local&&lines.length)render()},300);
+ipc.on('play',(e,m)=>{song?.pause();song=new Audio(m.url);song.local=true;title=m.name;parse(m.lrc);song.ontimeupdate=render;song.onended=()=>{song=null;tick()};song.play().catch(()=>{title='File tidak bisa diputar';render()});idle=Date.now();tick()});
 const cities={Karawang:[-6.32,107.3,7],Jakarta:[-6.2,106.85,7],Bandung:[-6.91,107.61,7],Surabaya:[-7.26,112.75,7],Medan:[3.59,98.67,7],Makassar:[-5.15,119.43,8]};
 function prayers(date){const [la,lo,tz]=cities[c.city],R=Math.PI/180,n=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/864e5-10957.5+.5,
  g=(357.529+.98560028*n)*R,q=280.459+.98564736*n,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=23.439*R,
@@ -42,20 +53,35 @@ const due={};function arm(){due.drink=Date.now()+c.drink*6e4;due.move=Date.now()
 const text={drink:'Minum air dulu, yuk 💧',move:'Ayo regangkan badan!',prayer:'Waktunya shalat',timer:'Timer selesai!'};
 let tools=false,bright=null,ac;
 function beep(){if(!c.sound)return;ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.3);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}
-function look(){const a=c.accent;document.querySelectorAll('.ac').forEach(x=>x.setAttribute('fill',a));const b=$('skin');b.setAttribute('fill',c.style=='3d'?'url(#clay)':c.style=='neon'?'#07151a':'#17181c');b.setAttribute('stroke',c.style=='neon'?a:'none');b.setAttribute('stroke-width',3);$('all').style.filter=c.style=='neon'?`drop-shadow(0 0 5px ${a})`:'';$('isle').style.zoom=c.size/100}
-async function panel(){tools=!tools;if(tools)bright=await ipc.invoke('bright',0);idle=Date.now();render()}
+function look(){const a=c.accent;document.querySelectorAll('.ac').forEach(x=>x.setAttribute('fill',a));const b=$('skin');b.setAttribute('fill',c.style=='3d'?'url(#clay)':c.style=='neon'?'#07151a':'#17181c');b.setAttribute('stroke',c.style=='neon'?a:'#4a4f5e');b.setAttribute('stroke-width',3);const w='drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)';$('all').style.filter={neon:`drop-shadow(0 0 5px ${a})`,pixel:'url(#px)',plush:'url(#fur)',sticker:w}[c.style]||'';$('gloss').style.display=c.style=='3d'?'':'none';$('isle').style.zoom=c.size/100}
+let tab="home";
+async function go(k){tab=k;if(k=="home"||k=="screen")bright=await ipc.invoke("bright",0);idle=Date.now();render()}
+async function panel(){tools=true;await go("timer")}
 async function light(d){bright=await ipc.invoke('bright',d);idle=Date.now();render()}
 function timer(m){if(m)due.timer=Date.now()+m*6e4;else delete due.timer;idle=Date.now();render()}
-function toolbar(){const b=(t,f)=>`<button onclick="${f}">${t}</button> `;let h='<br>Timer '+(due.timer?new Date(Math.max(0,due.timer-Date.now())).toISOString().slice(11,19)+' '+b('batal','timer(0)'):[5,15,25].map(m=>b(m+'m',`timer(${m})`)).join(''));if(process.platform=='win32'){h+='<br>'+[['⏮','prev'],['⏯','play'],['⏭','next'],['🔉','down'],['🔊','up'],['🔇','mute']].map(([t,k])=>b(t,`ipc.send('key','${k}')`)).join('');if(bright!=null)h+=`<br>Cerah ${bright}% `+b('−','light(-1)')+b('+','light(1)')}return h}
 function remind(k){pending=k;state=k=='timer'?'happy':k;until=Infinity;beep();idle=Date.now();render()}
-function answer(ok){const k=pending;pending=null;state=ok?'happy':'idle';until=Date.now()+1500;
+function answer(ok){const k=pending;pending=null;state=ok?'done':'idle';until=Date.now()+1500;
  if(!ok)due[k]=Date.now()+c.snooze*6e4;else if(k=='drink'||k=='move')due[k]=Date.now()+c[k]*6e4;else delete due[k];idle=Date.now();render()}
 let last='';
-async function render(){const now=new Date();let h=`<b>${now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</b> ${now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}<br>`;
- if(pending)h+=`${text[pending]}<br><button class=ok onclick=answer(1)>✓ Selesai</button> <button class=no onclick=answer(0)>⏰ Tunda</button>`;
- else if(song){h+=`${esc(title)}<br>${lines.length?lyric():'(tanpa file .lrc)'}<br><button onclick="song.paused?song.play():song.pause();render()">⏯</button> <button onclick="song.pause();song=null;tick()">⏹</button> <button onclick="ipc.send('music')">🎵</button> <button onclick="ipc.send('save',{musicShow:!c.musicShow})">📌 Selalu tampil: ${c.musicShow?'ON':'OFF'}</button>`}
- else{const m=Math.ceil((next[1]-now)/6e4);let bat='';try{const x=await navigator.getBattery();bat=` · 🔋 ${Math.round(x.level*100)}%`}catch{}
-  h+=`${next[0]} ${Math.floor(m/60)}j ${m%60}m lagi${bat}<br>`+['notch','dynamic','bubble'].map(x=>`<button onclick="ipc.send('save',{model:'${x}'})">${x}</button> `).join('')+`<button onclick="ipc.send('music')">🎵</button> <button onclick="ipc.send('save',{musicShow:!c.musicShow})">📌${c.musicShow?'ON':'OFF'}</button> <button onclick="ipc.send('open')">⚙</button> <button onclick="panel()">⋯</button>`+(tools?toolbar():'')}
+async function render(){const now=new Date(),hm=d=>new Date(d).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),B=(t,f)=>`<button onclick="${f}">${t}</button>`,C=(t,x)=>`<div class=card><small>${t}</small>${x}</div>`,K=k=>B(k[0],`ipc.send('key','${k[1]}')`),win=process.platform=='win32';
+ let bat='tidak terbaca';try{bat=Math.round((await navigator.getBattery()).level*100)+'%'}catch{}
+ const m=Math.ceil((next[1]-now)/6e4),sholat=`${next[0]} ${Math.floor(m/60)}j ${m%60}m lagi`,clock=`<b>${hm(now)}</b> ${now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}`;
+ const open2=hover||tools||!!pending;let h;
+ const vol=win?[['🔉','down'],['🔊','up'],['🔇','mute']].map(K).join(''):'khusus Windows';
+ const cerah=bright==null?'Kecerahan tidak didukung':`Cerah ${bright}% ${B('−','light(-1)')}${B('+','light(1)')}`;
+ const player=song?`${esc(title)}<br>${lines.length?lyric():'(lirik tidak ada)'}<br>${B('⏯','song.paused?song.play():song.pause();render()')}`:'Belum ada musik<br>';
+ const views={home:C('Sekarang',clock)+C('Halo!',sholat+'<br>Mau apa hari ini?')+C('Volume',vol)+C('Daya',`🔋 ${bat}<br>${cerah}`),
+  menu:C('Model tampilan',[['notch','Poni'],['dynamic','Melayang'],['bubble','Gelembung']].map(([x,n])=>B(n,`ipc.send('save',{model:'${x}'})`)).join(''))+C('Saat musik',B('📌 Selalu tampil: '+(c.musicShow?'ON':'OFF'),"ipc.send('save',{musicShow:!c.musicShow})")),
+  music:C('Musik',player+B('🎵 Buka file',"ipc.send('music')")+(win?K(['⏮','prev'])+K(['⏭','next']):'')),
+  vol:C('Volume',vol),
+  timer:C('Timer',due.timer?new Date(Math.max(0,due.timer-now)).toISOString().slice(11,19)+' '+B('batal','timer(0)'):[5,15,25].map(x=>B(x+' mnt',`timer(${x})`)).join('')),
+  water:C('Minum berikutnya',hm(due.drink)+' '+B('Ingatkan sekarang',"remind('drink')"))+C('Gerak berikutnya',hm(due.move)+' '+B('Ingatkan sekarang',"remind('move')")),
+  moon:C('Jadwal '+c.city,prayers(now).map(p=>p[0]+' '+hm(p[1])).join('<br>')),
+  grid:C('Lainnya',B('⚙ Pengaturan',"ipc.send('open')")+B('📁 Berkas kiriman',"ipc.send('folder')")),
+  screen:C('Layar',cerah)};
+ if(pending)h=`${clock}<br>${text[pending]}<br><button class=ok onclick=answer(1)>✓ Selesai</button> <button class=no onclick=answer(0)>⏰ Tunda</button>`;
+ else if(!open2)h=song?`${esc(title)}<br>${lines.length?lyric():clock}`:`${clock}<br><small>${sholat} · 🔋 ${bat}</small>`;
+ else h='<nav>'+[['home','🏠'],['menu','☰'],['music','🎵'],['vol','🔊'],['timer','⏱'],['water','💧'],['moon','🌙'],['grid','▦'],['screen','🖥']].map(([k,i])=>`<button class="${tab==k?'ok':''}" onclick="go('${k}')">${i}</button>`).join('')+`</nav><div class=cards>${views[tab]}</div>`;
  if(h!=last){last=h;$('info').innerHTML=h}}
 function tick(){const now=Date.now(),all=[...prayers(new Date()),...prayers(new Date(now+864e5))];next=all.find(p=>p[1]>now);
  const t=all.find(p=>now>=p[1]&&now-p[1]<6e4);if(t&&done!=t[1]&&!pending){done=t[1];remind('prayer')}
@@ -66,29 +92,33 @@ function tick(){const now=Date.now(),all=[...prayers(new Date()),...prayers(new 
 $('isle').querySelector('svg').onclick=()=>{const n=Date.now();idle=n;open=true;pokes=pokes.filter(t=>n-t<4000).concat(n);if(!pending){state=pokes.length>=c.anger?'angry':'happy';beep();until=n+(state=='angry'?3500:900)}tick()};
 let pass=true;onmousemove=e=>{const over=!!document.elementFromPoint(e.clientX,e.clientY)?.closest('#isle');hover=over;if(over)idle=Date.now();if(pass==over){pass=!over;ipc.send('pass',pass);tick()}};
 document.onmouseleave=()=>{hover=false;pass=true;ipc.send('pass',true)};
-function frame(){const t=Date.now()/1000,s=state,w=Math.sin(t*7),b=Math.sin(t*2)*.02;
- const goal={sx:1-b,sy:1+b,l:0,r:0,glass:0,mat:0,lid:t%4<.15?.1:1,lean:0,head:0};
- if(playing()){goal.head=1;goal.lean=Math.sin(t*4)*4}
- if(s=='happy'){goal.sx=1+w*.08;goal.sy=1-w*.08;goal.l=goal.r=28;goal.lid=.25}
- if(s=='angry'){goal.sx=1.12;goal.sy=.93;goal.lid=.45;goal.l=goal.r=-12;goal.lean=w*3}
- if(s=='drink'){goal.glass=1;goal.l=goal.r=6;goal.sy=1+Math.sin(t*3)*.04}
- if(s=='move'){goal.sy=1.12+w*.03;goal.sx=.92;goal.l=goal.r=45;goal.lean=Math.sin(t*2)*14}
- if(s=='prayer'){goal.mat=1;goal.sy=.94;goal.lid=.15;goal.l=goal.r=-5}
- if(s=='sleep'){goal.sy=.88+Math.sin(t)*.03;goal.sx=1.08;goal.lid=.06}
- if(s=='idle'&&t%23<1.5){goal.lid=.15;goal.sy=1.06}
- for(const k in goal)cur[k]+=(goal[k]-cur[k])*(k=='lid'?.6:.18);
- $('all').setAttribute('transform',`rotate(${cur.lean} 60 130)`);
- $('body').setAttribute('transform',`translate(60 126) scale(${cur.sx} ${cur.sy}) translate(-60 -126)`);
- $('eyes').setAttribute('transform',`translate(0 70) scale(1 ${cur.lid}) translate(0 -70)`);
- $('pupil').setAttribute('transform',`translate(${eye[0]*5} ${eye[1]*5})`);
- $('mouth').setAttribute('d',s=='angry'?'M50 92Q60 83 70 92':s=='sleep'?'M54 90Q60 93 66 90':'M50 86Q60 100 70 86Z');
- const inward=s=='angry'?35:0;
- $('armL').setAttribute('d',`M22 86Q${8+inward/2} ${96-cur.l} ${10+inward*1.6} ${104-cur.l*1.6}`);
- $('armR').setAttribute('d',`M98 86Q${112-inward/2} ${96-cur.r} ${110-inward*1.6} ${104-cur.r*1.6}`);
- $('head').setAttribute('opacity',Math.min(1,cur.head*3));$('head').setAttribute('transform',`translate(0 ${(1-cur.head)*45})`);
- $('glass').setAttribute('opacity',cur.glass);$('glass').setAttribute('transform',`translate(0 ${(1-cur.glass)*25})`);
- $('mat').setAttribute('transform',`translate(60 0) scale(${cur.mat} 1) translate(-60 0)`);
- setTimeout(()=>requestAnimationFrame(frame),document.hidden?500:s=='idle'||s=='sleep'?50:25)}
+let st='',t0=0;
+function frame(){const t=Date.now()/1000,w=Math.sin(t*7),b=Math.sin(t*2)*.02;if(state!=st){st=state;t0=t}const e=t-t0,q=state;
+ const g={sx:1-b,sy:1+b,l:0,r:0,glass:0,gx:34,gs:.6,mat:0,lid:t%4<.15?.1:1,lean:0,head:0,wave:0,ok:0,ey:1,y:0};
+ if(q=='happy'){g.sx=1+w*.08;g.sy=1-w*.08;g.l=g.r=28;g.lid=.25}
+ if(q=='angry'){g.sx=1.12;g.sy=.93;g.lid=.45;g.l=g.r=-12;g.lean=w*3}
+ if(q=='drink'){g.glass=1;g.l=g.r=6;if(e<1.2){g.lean=8;g.r=14}else{g.gx=0;g.gs=e<2.6?1.45:1.3+Math.sin(t*3)*.08;g.ey=1.15;g.sy=1+Math.sin(t*3)*.03}}
+ if(q=='move'){if(e<1.5){g.sy=.86;g.sx=1.1;g.lid=.2}else if(e<3.5){g.sy=1.18;g.sx=.88;g.l=g.r=48;g.lid=.15}else{g.sy=1.08;g.sx=.95;g.l=g.r=42;g.lean=Math.sin(t*2.2)*16}}
+ if(q=='prayer'){if(e<2){g.wave=.6+w*.4;g.r=30;g.lean=6}else{g.mat=1;if(e>3.5){g.sy=.86+Math.sin(t*1.5)*.01;g.sx=1.08;g.lid=.08;g.l=g.r=-6;g.y=4}}}
+ if(q=='done'){g.ok=1;g.l=g.r=36;g.y=-Math.abs(Math.sin(e*7))*10;g.lid=.3}
+ if(q=='sleep'){g.sy=.88+Math.sin(t)*.03;g.sx=1.08;g.lid=.06}
+ if(q=='idle'&&t%23<1.5){g.lid=.15;g.sy=1.06}
+ if(playing()&&q=='idle'){g.head=1;g.lean=Math.sin(t*4)*4}
+ for(const k in g)cur[k]=(cur[k]??g[k])+(g[k]-(cur[k]??g[k]))*(k=='lid'?.6:.16);
+ const set=(i,a,v)=>$(i).setAttribute(a,v);
+ set('all','transform',`translate(0 ${cur.y}) rotate(${cur.lean} 60 130)`);
+ set('body','transform',`translate(60 126) scale(${cur.sx} ${cur.sy}) translate(-60 -126)`);
+ set('eyes','transform',`translate(60 72) scale(${cur.ey} ${cur.lid*cur.ey}) translate(-60 -72)`);
+ set('pupil','transform',`translate(${eye[0]*4} ${eye[1]*4})`);
+ set('mouth','d',q=='angry'?'M50 97Q60 89 70 97':q=='sleep'||cur.lid<.2?'M54 94Q60 97 66 94':'M50 90Q60 104 70 90Z');
+ const i=q=='angry'?35:0;
+ set('armL','d',`M19 88Q${7+i/2} ${98-cur.l} ${10+i*1.6} ${106-cur.l*1.7}`);
+ set('armR','d',`M101 88Q${113-i/2} ${98-cur.r} ${110-i*1.6} ${106-cur.r*1.7}`);
+ set('head','opacity',Math.min(1,cur.head*3));set('head','transform',`translate(0 ${(1-cur.head)*45})`);
+ set('glass','opacity',cur.glass);set('glass','transform',`translate(${60+cur.gx} 106) scale(${cur.gs}) translate(-60 -106)`);
+ set('mat','transform',`translate(60 0) scale(${cur.mat} 1) translate(-60 0)`);set('mat','opacity',Math.min(1,cur.mat*3));
+ set('wave','opacity',cur.wave);set('ok','opacity',cur.ok);
+ setTimeout(()=>requestAnimationFrame(frame),document.hidden?500:q=='idle'||q=='sleep'?50:25)}
 ipc.on('eye',(e,v)=>eye=v);ipc.on('test',(e,k)=>remind(k));
 ipc.on('cfg',(e,n)=>{const re=n.drink!=c.drink||n.move!=c.move;c={...n};look();if(re)arm();idle=Date.now();tick()});
 ipc.invoke('get').then(x=>{c={...x};if(c.mini)idle=0;look();arm();tick();frame();setInterval(tick,1000)});
