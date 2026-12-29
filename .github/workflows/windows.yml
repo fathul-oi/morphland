@@ -1,0 +1,38 @@
+name: Buat aplikasi Windows
+on:
+  workflow_dispatch:
+    inputs:
+      versi:
+        description: Nomor versi, misalnya 1.0.0
+        required: true
+        default: 1.0.0
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: windows-latest
+    env:
+      VERSI: ${{ inputs.versi }}
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Rakit
+        run: |
+          printf '{"repo":"%s"}\n' "$GITHUB_REPOSITORY" > src/repo.json
+          npm version "$VERSI" --no-git-tag-version --allow-same-version
+          npm install
+          npm run pack
+          choco install nsis -y
+          "/c/Program Files (x86)/NSIS/makensis.exe" installer.nsi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Morph-Windows
+          path: Morph-Setup.exe
+      - name: Terbitkan rilis
+        run: gh release create "v$VERSI" Morph-Setup.exe --title "Morph v$VERSI" --notes-file CATATAN.md --target "$GITHUB_SHA" --latest
