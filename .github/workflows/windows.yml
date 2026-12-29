@@ -1,38 +1,67 @@
-name: Buat aplikasi Windows
+name: Windows Build & Release
+
 on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
   workflow_dispatch:
-    inputs:
-      versi:
-        description: Nomor versi, misalnya 1.0.0
-        required: true
-        default: 1.0.0
+
 permissions:
   contents: write
+
 jobs:
-  exe:
+  build-windows:
     runs-on: windows-latest
-    env:
-      VERSI: ${{ inputs.versi }}
-      GH_TOKEN: ${{ github.token }}
-    defaults:
-      run:
-        shell: bash
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust (MSVC)
+        uses: dtolnay/rust-toolchain@stable
         with:
-          node-version: 22
-      - name: Rakit
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
+
+      - name: Build Morph (release, MSVC)
+        run: cargo build --release --target x86_64-pc-windows-msvc
+
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+
+      - name: Build installer Morph-Setup.exe
+        shell: pwsh
         run: |
-          printf '{"repo":"%s"}\n' "$GITHUB_REPOSITORY" > src/repo.json
-          npm version "$VERSI" --no-git-tag-version --allow-same-version
-          npm install
-          npm run pack
-          choco install nsis -y
-          "/c/Program Files (x86)/NSIS/makensis.exe" installer.nsi
-      - uses: actions/upload-artifact@v4
+          $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          & $makensis installer.nsi
+          if (-not (Test-Path Morph-Setup.exe)) { throw "Morph-Setup.exe tidak terbentuk" }
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: Morph-Windows
+          name: Morph-Setup
           path: Morph-Setup.exe
-      - name: Terbitkan rilis
-        run: gh release create "v$VERSI" Morph-Setup.exe --title "Morph v$VERSI" --notes-file CATATAN.md --target "$GITHUB_SHA" --latest
+
+      - name: Publish GitHub Release (tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Morph ${{ github.ref_name }}
+          files: Morph-Setup.exe
+          generate_release_notes: true
+          body: |
+            ## Morph ${{ github.ref_name }}
+
+            Dynamic island desktop Windows dengan maskot interaktif.
+            Unduh **Morph-Setup.exe** di bawah, lalu jalankan (tanpa admin).
+            Kalau SmartScreen memperingatkan, klik *More info → Run anyway*.
+
+            Aplikasi Morph mengecek pembaruan dari rilis ini secara otomatis.
