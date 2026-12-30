@@ -6,6 +6,11 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Nomor versi rilis, contoh 0.2.0"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -16,6 +21,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Tentukan versi
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          $v = if ($env:INPUT_VERSION) { $env:INPUT_VERSION } else { $env:GITHUB_REF_NAME }
+          $v = $v.Trim() -replace '^v', ''
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Versi harus seperti 0.2.0, bukan '$v'" }
+          (Get-Content Cargo.toml) -replace '^version = ".*"', "version = `"$v`"" | Set-Content Cargo.toml
+          (Get-Content installer.nsi) -replace '"DisplayVersion" ".*"', "`"DisplayVersion`" `"$v`"" | Set-Content installer.nsi
+          "RELEASE_TAG=v$v" >> $env:GITHUB_ENV
 
       - name: Install Rust (MSVC)
         uses: dtolnay/rust-toolchain@stable
@@ -50,15 +68,17 @@ jobs:
           name: Morph-Setup
           path: Morph-Setup.exe
 
-      - name: Publish GitHub Release (tag v*)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish GitHub Release
+        if: env.RELEASE_TAG != ''
         uses: softprops/action-gh-release@v2
         with:
-          name: Morph ${{ github.ref_name }}
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          name: Morph ${{ env.RELEASE_TAG }}
           files: Morph-Setup.exe
           generate_release_notes: true
           body: |
-            ## Morph ${{ github.ref_name }}
+            ## Morph ${{ env.RELEASE_TAG }}
 
             Dynamic island desktop Windows dengan maskot interaktif.
             Unduh **Morph-Setup.exe** di bawah, lalu jalankan (tanpa admin).
