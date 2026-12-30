@@ -7,7 +7,7 @@
 ;   makensis installer.nsi
 ; Exe yang dikemas default hasil build MSVC di
 ; target\x86_64-pc-windows-msvc\release\morph.exe
-; (jalur yang terbukti jalan di laptop Qin Mu; jangan ganti ke mingw).
+; (jalur yang terbukti jalan di laptop Fathul; jangan ganti ke mingw).
 ; Untuk mengemas exe lain: makensis -DMORPH_EXE=path\ke\Morph.exe installer.nsi
 
 Unicode true
@@ -46,7 +46,7 @@ Section
   WriteRegStr HKCU "${UNKEY}" "DisplayName" "Morph"
   WriteRegStr HKCU "${UNKEY}" "DisplayIcon" "$INSTDIR\Morph.exe"
   WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "0.1.0"
-  WriteRegStr HKCU "${UNKEY}" "Publisher" "Qin Mu"
+  WriteRegStr HKCU "${UNKEY}" "Publisher" "Fathul"
   WriteRegStr HKCU "${UNKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   ; Autostart default ON (per-user, tanpa admin); saklar di Pengaturan -> Umum
   ; menambah/menghapus nilai yang sama.

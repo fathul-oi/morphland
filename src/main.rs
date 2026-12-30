@@ -1,6 +1,6 @@
 // Morph — dynamic island desktop Windows dengan maskot interaktif.
 // Rust + Slint (GUI murni, renderer software) supaya ringan dan terbukti
-// jalan di laptop Qin Mu lewat build MSVC, sama seperti Lyrion.
+// jalan di laptop Fathul lewat build MSVC, sama seperti Lyrion.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 use std::cell::RefCell;
@@ -20,7 +20,7 @@ use slint::{Color, ComponentHandle, Image, LogicalSize, ModelRc, PhysicalPositio
 slint::include_modules!();
 
 /// Slug repo GitHub untuk cek pembaruan (GitHub Releases).
-/// Repo Qin Mu: https://github.com/fathul-oi/morphland
+/// Repo Fathul: https://github.com/fathul-oi/morphland
 /// (nama repo "morphland", nama aplikasi tetap Morph).
 /// Bisa diganti tanpa build ulang lewat `update_repo=` di morph.conf.
 pub const UPDATE_REPO: &str = "fathul-oi/morphland";
@@ -89,6 +89,8 @@ struct Config {
     anger_taps: i32,
     mascot_sound: bool,
     accent: (u8, u8, u8),
+    body: (u8, u8, u8),
+    body_hue: f32,
     volume: f32,
     brightness: f32,
     update_repo: String,
@@ -101,7 +103,7 @@ impl Default for Config {
             autohide_sec: 8, eye_range: 320,
             drink_on: true, drink_min: 45, move_on: true, move_min: 60,
             prayer_on: true, city: 0, snooze_min: 5, style: 0, scale: 0.5,
-            anger_taps: 5, mascot_sound: true, accent: (20, 184, 166),
+            anger_taps: 5, mascot_sound: true, accent: (20, 184, 166), body: (38, 44, 53), body_hue: 0.0,
             volume: 0.65, brightness: 0.8, update_repo: UPDATE_REPO.to_string() }
     }
 }
@@ -143,6 +145,11 @@ impl Config {
                     "volume" => c.volume = v.parse().unwrap_or(0.65),
                     "brightness" => c.brightness = v.parse().unwrap_or(0.8),
                     "update_repo" => if v.contains('/') && !v.contains(char::is_whitespace) { c.update_repo = v.to_string(); },
+                    "body_hue" => c.body_hue = v.parse().unwrap_or(0.0),
+                    "body" => {
+                        let p: Vec<u8> = v.split(',').filter_map(|x| x.trim().parse().ok()).collect();
+                        if p.len() == 3 { c.body = (p[0], p[1], p[2]); }
+                    }
                     "accent" => {
                         let p: Vec<u8> = v.split(',').filter_map(|x| x.trim().parse().ok()).collect();
                         if p.len() == 3 { c.accent = (p[0], p[1], p[2]); }
@@ -170,6 +177,7 @@ impl Config {
             self.prayer_on as i32, self.city, self.snooze_min, self.style, self.scale,
             self.anger_taps, self.mascot_sound as i32, self.volume, self.brightness,
             self.accent.0, self.accent.1, self.accent.2, self.update_repo);
+        let text = format!("{text}body={},{},{}\nbody_hue={}\n", self.body.0, self.body.1, self.body.2, self.body_hue);
         let _ = std::fs::write(Self::path(), text);
     }
 }
@@ -289,6 +297,19 @@ fn screen_size() -> (i32, i32) {
         }
     }
     (1280, 800)
+}
+
+/// Batas bawah area kerja: dock diletakkan di atas taskbar, bukan menimpanya.
+fn work_bottom() -> i32 {
+    #[cfg(windows)]
+    unsafe {
+        #[repr(C)] struct Rect { l: i32, t: i32, r: i32, b: i32 }
+        #[link(name = "user32")]
+        extern "system" { fn SystemParametersInfoW(action: u32, p: u32, data: *mut Rect, flags: u32) -> i32; }
+        let mut rc = Rect { l: 0, t: 0, r: 0, b: 0 };
+        if SystemParametersInfoW(0x30, 0, &mut rc, 0) != 0 && rc.b > 0 { return rc.b; }
+    }
+    screen_size().1
 }
 
 fn battery_info() -> (i32, bool) {
@@ -467,31 +488,182 @@ fn apply_autostart(enabled: bool) -> Result<(), String> {
     }
 }
 
-/// Batasi area klik jendela island mengikuti bentuknya (Windows):
-/// klik di luar kapsul/gelembung/peek tembus ke jendela di bawahnya.
+/// Rapikan jendela Morph di Windows: tanpa bingkai/title bar, bentuk mengikuti
+/// isinya, dan (kecuali Pengaturan) tidak muncul di taskbar maupun Alt+Tab.
+/// Semua ukuran piksel fisik. kind: 0 nempel atas, 1 membulat, 2 gelembung.
 #[cfg(windows)]
-fn apply_window_region(w: i32, h: i32, ellipse: bool) {
+fn style_window(name: &str, size: (i32, i32), radius: i32, background: bool) {
+    let kind = if radius == 0 { 0 } else { 1 };
+    shape_window(name, size, kind, radius, background);
+}
+
+#[cfg(windows)]
+fn apply_window_region(w: i32, h: i32, kind: i32, radius: i32) {
+    shape_window("Morph", (w, h), kind, radius, true);
+}
+
+#[cfg(windows)]
+fn shape_window(name: &str, size: (i32, i32), kind: i32, radius: i32, background: bool) {
     use std::ffi::OsStr;
     use std::os::windows::ffi::OsStrExt;
     fn wide(s: &str) -> Vec<u16> { OsStr::new(s).encode_wide().chain([0]).collect() }
     #[link(name = "user32")]
     extern "system" {
-        fn FindWindowW(class: *const u16, title: *const u16) -> isize;
+        fn FindWindowExW(parent: isize, after: isize, class: *const u16, title: *const u16) -> isize;
+        fn GetWindowThreadProcessId(hwnd: isize, pid: *mut u32) -> u32;
+        fn GetWindowLongW(hwnd: isize, index: i32) -> i32;
+        fn SetWindowLongW(hwnd: isize, index: i32, value: i32) -> i32;
+        fn SetWindowPos(hwnd: isize, after: isize, x: i32, y: i32, cx: i32, cy: i32, flags: u32) -> i32;
         fn SetWindowRgn(hwnd: isize, rgn: isize, redraw: i32) -> i32;
+        fn IsWindowVisible(hwnd: isize) -> i32;
+        fn ShowWindow(hwnd: isize, cmd: i32) -> i32;
     }
     #[link(name = "gdi32")]
     extern "system" {
         fn CreateRoundRectRgn(x1: i32, y1: i32, x2: i32, y2: i32, ew: i32, eh: i32) -> isize;
+        fn CreateRectRgn(x1: i32, y1: i32, x2: i32, y2: i32) -> isize;
         fn CreateEllipticRgn(x1: i32, y1: i32, x2: i32, y2: i32) -> isize;
     }
+    let (w, h) = size;
     unsafe {
-        let title = wide("Morph");
-        let hwnd = FindWindowW(std::ptr::null(), title.as_ptr());
-        if hwnd == 0 { return; }
-        let rgn = if ellipse { CreateEllipticRgn(0, 0, w, h) }
-                  else { CreateRoundRectRgn(0, 0, w, h, 56, 56) };
+        // jendela dengan judul ini milik proses ini saja (bukan folder/tab browser lain)
+        let title = wide(name);
+        let mut hwnd = 0isize;
+        loop {
+            hwnd = FindWindowExW(0, hwnd, std::ptr::null(), title.as_ptr());
+            if hwnd == 0 { return; }
+            let mut pid = 0u32;
+            GetWindowThreadProcessId(hwnd, &mut pid);
+            if pid == std::process::id() { break; }
+        }
+        const GWL_STYLE: i32 = -16;
+        const GWL_EXSTYLE: i32 = -20;
+        const FRAME: u32 = 0x00C0_0000 | 0x0008_0000 | 0x0004_0000 | 0x0002_0000 | 0x0001_0000;
+        const REFRESH: u32 = 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0020;
+        let style = GetWindowLongW(hwnd, GWL_STYLE) as u32;
+        if style & FRAME != 0 {
+            SetWindowLongW(hwnd, GWL_STYLE, ((style & !FRAME) | 0x8000_0000) as i32);
+            SetWindowPos(hwnd, 0, 0, 0, 0, 0, REFRESH);
+        }
+        if background {
+            // TOOLWINDOW = berjalan di latar; taskbar baru lupa setelah disembunyikan sebentar
+            let ex = GetWindowLongW(hwnd, GWL_EXSTYLE) as u32;
+            if ex & 0x80 == 0 || ex & 0x0004_0000 != 0 {
+                let visible = IsWindowVisible(hwnd) != 0;
+                if visible { ShowWindow(hwnd, 0); }
+                SetWindowLongW(hwnd, GWL_EXSTYLE, ((ex & !0x0004_0000) | 0x80) as i32);
+                SetWindowPos(hwnd, 0, 0, 0, 0, 0, REFRESH);
+                if visible { ShowWindow(hwnd, 8); }
+            }
+        }
+        let d = radius * 2;
+        let rgn = match kind {
+            2 => CreateEllipticRgn(0, 0, w, h),
+            _ if radius == 0 => CreateRectRgn(0, 0, w, h),
+            // nempel atas: sudut atas dibuang dengan memulai region di luar jendela
+            0 => CreateRoundRectRgn(0, -d, w + 1, h + 1, d, d),
+            _ => CreateRoundRectRgn(0, 0, w + 1, h + 1, d, d),
+        };
         if rgn != 0 { SetWindowRgn(hwnd, rgn, 1); }
     }
+}
+
+// ---------------- ikon tray (jalan di latar belakang) ----------------
+const TRAY_SETTINGS: i32 = 1;
+const TRAY_SHOW: i32 = 2;
+const TRAY_QUIT: i32 = 3;
+
+#[cfg(windows)]
+static TRAY_TX: std::sync::OnceLock<Mutex<Sender<i32>>> = std::sync::OnceLock::new();
+
+/// Ikon di area notifikasi dengan menu klik-kanan, di thread sendiri.
+#[cfg(windows)]
+fn start_tray(tx: Sender<i32>) {
+    #[repr(C)] struct Point { x: i32, y: i32 }
+    #[repr(C)] struct Msg { hwnd: isize, message: u32, wparam: usize, lparam: isize, time: u32, pt: Point }
+    #[repr(C)] struct WndClass {
+        style: u32, proc_: unsafe extern "system" fn(isize, u32, usize, isize) -> isize,
+        cls_extra: i32, wnd_extra: i32, instance: isize, icon: isize, cursor: isize,
+        background: isize, menu: *const u16, class: *const u16,
+    }
+    #[repr(C)] struct NotifyData {
+        size: u32, hwnd: isize, id: u32, flags: u32, message: u32, icon: isize,
+        tip: [u16; 128], state: u32, state_mask: u32, info: [u16; 256], version: u32,
+        info_title: [u16; 64], info_flags: u32, guid: [u32; 4], balloon_icon: isize,
+    }
+    #[link(name = "user32")]
+    extern "system" {
+        fn RegisterClassW(c: *const WndClass) -> u16;
+        fn CreateWindowExW(ex: u32, class: *const u16, title: *const u16, style: u32, x: i32, y: i32, w: i32, h: i32,
+            parent: isize, menu: isize, instance: isize, param: *const std::ffi::c_void) -> isize;
+        fn DefWindowProcW(h: isize, m: u32, w: usize, l: isize) -> isize;
+        fn GetMessageW(m: *mut Msg, h: isize, min: u32, max: u32) -> i32;
+        fn DispatchMessageW(m: *const Msg) -> isize;
+        fn LoadIconW(instance: isize, name: usize) -> isize;
+        fn CreatePopupMenu() -> isize;
+        fn AppendMenuW(menu: isize, flags: u32, id: usize, item: *const u16) -> i32;
+        fn TrackPopupMenu(menu: isize, flags: u32, x: i32, y: i32, reserved: i32, hwnd: isize, rect: *const std::ffi::c_void) -> i32;
+        fn DestroyMenu(menu: isize) -> i32;
+        fn GetCursorPos(p: *mut Point) -> i32;
+        fn SetForegroundWindow(h: isize) -> i32;
+    }
+    #[link(name = "kernel32")]
+    extern "system" { fn GetModuleHandleW(name: *const u16) -> isize; }
+    #[link(name = "shell32")]
+    extern "system" { fn Shell_NotifyIconW(message: u32, data: *const NotifyData) -> i32; }
+
+    fn wide(s: &str) -> Vec<u16> { s.encode_utf16().chain([0]).collect() }
+    fn send(v: i32) { if let Some(tx) = TRAY_TX.get() { let _ = tx.lock().unwrap().send(v); } }
+
+    unsafe extern "system" fn proc_(hwnd: isize, msg: u32, wparam: usize, lparam: isize) -> isize {
+        if msg == 0x8001 {
+            match lparam as u32 {
+                0x0202 | 0x0203 => send(TRAY_SETTINGS), // klik kiri
+                0x0205 => {
+                    let menu = CreatePopupMenu();
+                    for (id, label) in [(TRAY_SHOW, "Tampilkan island"), (TRAY_SETTINGS, "Pengaturan"), (TRAY_QUIT, "Keluar dari Morph")] {
+                        let text = wide(label);
+                        AppendMenuW(menu, 0, id as usize, text.as_ptr());
+                    }
+                    let mut p = Point { x: 0, y: 0 };
+                    GetCursorPos(&mut p);
+                    SetForegroundWindow(hwnd);
+                    // TPM_RETURNCMD | TPM_RIGHTBUTTON
+                    let picked = TrackPopupMenu(menu, 0x0100 | 0x0002, p.x, p.y, 0, hwnd, std::ptr::null());
+                    DestroyMenu(menu);
+                    if picked != 0 { send(picked); }
+                }
+                _ => {}
+            }
+            return 0;
+        }
+        DefWindowProcW(hwnd, msg, wparam, lparam)
+    }
+
+    if TRAY_TX.set(Mutex::new(tx)).is_err() { return; }
+    std::thread::spawn(move || unsafe {
+        let instance = GetModuleHandleW(std::ptr::null());
+        let class = wide("MorphTrayClass");
+        let wc = WndClass { style: 0, proc_, cls_extra: 0, wnd_extra: 0, instance, icon: 0, cursor: 0,
+            background: 0, menu: std::ptr::null(), class: class.as_ptr() };
+        RegisterClassW(&wc);
+        let title = wide("MorphTray");
+        let hwnd = CreateWindowExW(0x80, class.as_ptr(), title.as_ptr(), 0x8000_0000, 0, 0, 0, 0, 0, 0, instance, std::ptr::null());
+        if hwnd == 0 { log_step("ikon tray gagal: jendela tidak terbuat"); return; }
+        let mut data: NotifyData = std::mem::zeroed();
+        data.size = std::mem::size_of::<NotifyData>() as u32;
+        data.hwnd = hwnd;
+        data.id = 1;
+        data.flags = 0x1 | 0x2 | 0x4; // pesan, ikon, tooltip
+        data.message = 0x8001;
+        data.icon = LoadIconW(instance, 1); // ikon dari assets/icon.ico
+        if data.icon == 0 { data.icon = LoadIconW(0, 32512); }
+        for (d, s) in data.tip.iter_mut().zip("Morph".encode_utf16()) { *d = s; }
+        if Shell_NotifyIconW(0, &data) == 0 { log_step("ikon tray gagal ditambahkan"); }
+        let mut msg: Msg = std::mem::zeroed();
+        while GetMessageW(&mut msg, 0, 0, 0) > 0 { DispatchMessageW(&msg); }
+        Shell_NotifyIconW(2, &data);
+    });
 }
 
 /// Luncurkan aplikasi dari Dock sejauh OS memungkinkan.
@@ -959,6 +1131,7 @@ struct App {
     started: Instant,
     prop_val: f32,
     eye: (f32, f32),
+    limbs: (f32, f32),
     next_drink: Instant,
     next_move: Instant,
     prayer_fired: HashSet<String>,
@@ -986,7 +1159,8 @@ struct App {
     battery: i32,
     charging: bool,
     tick: u64,
-    layout_key: String,
+    morph: Morph,
+    tray_rx: Option<Receiver<i32>>,
     dock_peek: bool,
     dock_hover: bool,
     dock_last_hover: Instant,
@@ -995,10 +1169,42 @@ struct App {
     brightness_pending: Option<(f32, Instant)>,
 }
 
+/// Keadaan bentuk island: ukuran dianimasikan seperti pegas (gaya Dynamic Island).
+#[derive(Default)]
+struct Morph {
+    w: f32, h: f32, vw: f32, vh: f32,
+    last: Option<Instant>,
+    hover_at: Option<Instant>,       // terakhir kursor ada di atas island
+    applied: (i32, i32, i32, i32, i32), // lebar, tinggi, x, y, mode (piksel fisik)
+    float_pos: Option<(i32, i32)>,   // dynamic: (titik tengah x, atas)
+    bubble_pos: Option<(i32, i32)>,  // gelembung: pojok kiri atas
+}
+
+/// Pegas sedikit teredam kurang: cepat, halus, mantul tipis.
+fn spring(pos: &mut f32, vel: &mut f32, target: f32, dt: f32) {
+    const STIFF: f32 = 320.0;
+    const DAMP: f32 = 28.0;
+    let steps = (dt / 0.004).ceil().max(1.0) as i32;
+    let h = dt / steps as f32;
+    for _ in 0..steps {
+        *vel += (STIFF * (target - *pos) - DAMP * *vel) * h;
+        *pos += *vel * h;
+    }
+    if (target - *pos).abs() < 0.3 && vel.abs() < 4.0 { *pos = target; *vel = 0.0; }
+}
+
+/// Island ringkas: tidak disentuh, tidak dibuka, tidak ada pengingat.
+fn is_compact(app: &App) -> bool {
+    let hovered = app.morph.hover_at.map(|t| t.elapsed() < Duration::from_millis(450)).unwrap_or(false);
+    !hovered && !app.expanded && app.reminder == 0 && !app.peek && app.cfg.model != 2
+}
+
 #[derive(Clone, Copy, Default)]
 struct Anim { squash: f32, breath: f32, blink: f32, eye_x: f32, eye_y: f32, prop: f32, arm: f32, yawn: f32 }
 
-fn compute_anim(a: &mut App, island_center: (f32, f32)) -> Anim {
+fn compute_anim(a: &mut App, island_center: (f32, f32), dt: f32) -> Anim {
+    // faktor easing yang setara dengan `k` per 33 ms, berapa pun frame rate-nya
+    let ease = |k: f32| 1.0 - (1.0 - k).powf(dt / 0.033);
     let t = a.started.elapsed().as_secs_f32();
     let age = a.mood_since.elapsed().as_secs_f32();
     let breath = (t * 1.7).sin();
@@ -1018,7 +1224,7 @@ fn compute_anim(a: &mut App, island_center: (f32, f32)) -> Anim {
     };
     // prop masuk/keluar dengan easing (target 1 untuk headset/gelas/gerak/sajadah)
     let target = if matches!(a.mood, 3 | 4 | 5 | 6) { 1.0 } else { 0.0 };
-    a.prop_val += (target - a.prop_val) * 0.10;
+    a.prop_val += (target - a.prop_val) * ease(0.10);
     if (target - a.prop_val).abs() < 0.005 { a.prop_val = target; }
     let prop = 1.0 - (1.0 - a.prop_val).powi(3); // ease-out cubic
     // mata mengikuti kursor dalam jangkauan, kembali ke tengah di luar jangkauan
@@ -1031,8 +1237,11 @@ fn compute_anim(a: &mut App, island_center: (f32, f32)) -> Anim {
             eye_target = ((dx / range).clamp(-1.0, 1.0), (dy / (range * 0.75)).clamp(-1.0, 1.0));
         }
     }
-    a.eye.0 += (eye_target.0 - a.eye.0) * 0.18;
-    a.eye.1 += (eye_target.1 - a.eye.1) * 0.18;
+    a.eye.0 += (eye_target.0 - a.eye.0) * ease(0.18);
+    a.eye.1 += (eye_target.1 - a.eye.1) * ease(0.18);
+    a.limbs.0 += (squash - a.limbs.0) * ease(0.45);
+    a.limbs.1 += (arm - a.limbs.1) * ease(0.45);
+    let (squash, arm) = a.limbs;
     let yawn = if a.mood == 8 { (std::f32::consts::PI * (age / 1.8).clamp(0.0, 1.0)).sin() } else { 0.0 };
     Anim { squash, breath, blink, eye_x: a.eye.0, eye_y: a.eye.1, prop, arm, yawn }
 }
@@ -1043,66 +1252,115 @@ fn indonesia_date(now: chrono::DateTime<Local>) -> String {
     format!("{}, {} {} {}", days[now.weekday().num_days_from_monday() as usize], now.day(), months[(now.month() - 1) as usize], now.year())
 }
 
+/// Warna badan dari slider rona (0..1), dibuat agak gelap supaya mata tetap terbaca.
+fn hue_rgb(h: f32) -> (u8, u8, u8) {
+    let (s, v) = (0.68f32, 0.66f32);
+    let h = h.clamp(0.0, 0.999) * 6.0;
+    let (c, i) = (v * s, h as i32);
+    let x = c * (1.0 - (h % 2.0 - 1.0).abs());
+    let (r, g, b) = match i { 0 => (c, x, 0.0), 1 => (x, c, 0.0), 2 => (0.0, c, x), 3 => (0.0, x, c), 4 => (x, 0.0, c), _ => (c, 0.0, x) };
+    let f = |u: f32| ((u + v - c) * 255.0).round() as u8;
+    (f(r), f(g), f(b))
+}
+
 fn accent_color(cfg: &Config) -> Color { Color::from_rgb_u8(cfg.accent.0, cfg.accent.1, cfg.accent.2) }
 fn style_name(style: i32) -> &'static str { ["3D Clay", "Flat Vector", "Pixel", "Neon Glass"][(style.rem_euclid(4)) as usize] }
 
 fn island_size(app: &App) -> (f32, f32) {
-    let s = 0.8 + app.cfg.scale.clamp(0.0, 1.0) * 0.45;
-    if app.reminder != 0 { (760.0 * s, 272.0 * s) }
+    // isi tidak ikut diskalakan, jadi slider hanya boleh melebarkan (tidak memotong isi)
+    let s = (0.8 + app.cfg.scale.clamp(0.0, 1.0) * 0.45).max(1.0);
+    if app.reminder != 0 { (640.0 * s, 220.0) }
     else if app.peek && app.cfg.model != 2 { (300.0 * s, 34.0) }
     else if app.cfg.model == 2 && !app.expanded { (156.0 * s, 156.0 * s) }
-    else if app.expanded { (800.0 * s, 322.0 * s) }
-    else { (660.0 * s, 68.0 * s) }
+    else if app.expanded {
+        let mut h = 284.0;
+        if !app.song_title.is_empty() { h += 30.0; }
+        if !app.status_text.is_empty() { h += 28.0; }
+        (800.0 * s, h)
+    }
+    else if is_compact(app) {
+        if app.music_playing { (480.0 * s, 56.0) } else { (210.0 * s, 56.0) }
+    }
+    else { (660.0 * s, 68.0) }
 }
 
-fn layout_island(app: &Rc<RefCell<App>>, island: &IslandWindow, force: bool) {
-    let (w, h, key, model, mac, reminder, peek, expanded) = {
-        let a = app.borrow();
-        let (w, h) = island_size(&a);
-        let key = format!("{}|{}|{}|{}|{}|{:.2}|{}", a.cfg.model, a.expanded, a.peek, a.reminder, a.cfg.mac_desktop, a.cfg.scale, a.cfg.always_top);
-        (w, h, key, a.cfg.model, a.cfg.mac_desktop, a.reminder, a.peek, a.expanded)
-    };
-    if !force && app.borrow().layout_key == key { return; }
-    app.borrow_mut().layout_key = key;
-    island.window().set_size(WindowSize::Logical(LogicalSize::new(w, h)));
+/// Satu langkah animasi bentuk island; jendela hanya disentuh kalau ada yang berubah.
+fn step_island(app: &Rc<RefCell<App>>, island: &IslandWindow) {
+    let sf = island.window().scale_factor().max(0.5);
     let (sw, _sh) = screen_size();
-    let top = if mac { 30 } else { 0 };
-    match model {
-        0 => island.window().set_position(WindowPosition::Physical(PhysicalPosition::new((sw - w as i32) / 2, top))),
-        2 if expanded || reminder != 0 => {
-            island.window().set_position(WindowPosition::Physical(PhysicalPosition::new((sw - w as i32) / 2, top)));
-        }
-        2 => {
-            let pos = island.window().position();
-            if pos.x == 0 && pos.y == 0 {
-                island.window().set_position(WindowPosition::Physical(PhysicalPosition::new(sw - w as i32 - 40, 60)));
+    let now = Instant::now();
+    let mut a = app.borrow_mut();
+    let dt = a.morph.last.map(|t| now.duration_since(t).as_secs_f32()).unwrap_or(0.016).min(0.05);
+    a.morph.last = Some(now);
+
+    // hover dihitung dari posisi kursor, supaya tidak berkedip saat melewati tombol
+    if !a.demo {
+        if let Some((cx, cy)) = cursor_pos() {
+            let (w, h, x, y, _) = a.morph.applied;
+            if w > 0 && cx >= x && cx < x + w && cy >= y - 2 && cy < y + h {
+                a.morph.hover_at = Some(now);
+                a.hover = true;
+            } else {
+                a.hover = false;
             }
         }
-        _ => {
-            // dynamic: melayang dekat atas; peek menempel sedikit lebih ke atas
-            let pos = island.window().position();
-            let y = if peek { top + 2 } else { top + 14 };
-            let x = if pos.x == 0 && pos.y == 0 { (sw - w as i32) / 2 } else { pos.x.clamp(0, (sw - w as i32).max(0)) };
-            island.window().set_position(WindowPosition::Physical(PhysicalPosition::new(x, y)));
-        }
     }
+
+    let compact = is_compact(&a);
+    let (tw, th) = island_size(&a);
+    let Morph { w, h, vw, vh, .. } = &mut a.morph;
+    if *w <= 0.0 { *w = tw; *h = th; }
+    spring(w, vw, tw, dt);
+    spring(h, vh, th, dt);
+    let (w, h) = (a.morph.w, a.morph.h);
+    island.set_compact(compact);
+    island.set_content_w(tw);
+    island.set_content_h(th);
+
+    let model = a.cfg.model;
+    let bubble = model == 2 && !a.expanded && a.reminder == 0;
+    let (wp, hp) = ((w * sf).round() as i32, (h * sf).round() as i32);
+    let top = if a.cfg.mac_desktop { (30.0 * sf) as i32 } else { 0 };
+    let (x, y) = match model {
+        1 => {
+            let (cx, y) = a.morph.float_pos.unwrap_or((sw / 2, top + (14.0 * sf) as i32));
+            ((cx - wp / 2).clamp(0, (sw - wp).max(0)), y)
+        }
+        2 if bubble => a.morph.bubble_pos.unwrap_or((sw - wp - 40, 60)),
+        _ => ((sw - wp) / 2, top),
+    };
+    let next = (wp, hp, x, y, if bubble { 2 } else if model == 1 { 1 } else { 0 });
+    if next == a.morph.applied { return; }
+    a.morph.applied = next;
+    drop(a);
+    island.window().set_size(WindowSize::Logical(LogicalSize::new(w, h)));
+    island.window().set_position(WindowPosition::Physical(PhysicalPosition::new(x, y)));
     #[cfg(windows)]
-    apply_window_region(w as i32, h as i32, model == 2 && !expanded && reminder == 0);
+    {
+        let radius = ((h / 2.0).min(26.0) * sf).round() as i32;
+        apply_window_region(wp, hp, next.4, radius);
+    }
 }
 
 fn layout_mac(app: &Rc<RefCell<App>>, macbar: &MacBarWindow, macdock: &MacDockWindow) {
     let a = app.borrow();
-    let (sw, sh) = screen_size();
+    let (sw, _sh) = screen_size();
+    let sf = macbar.window().scale_factor().max(0.5);
     if a.cfg.mac_desktop {
-        macbar.window().set_size(WindowSize::Logical(LogicalSize::new(sw as f32, 30.0)));
+        macbar.window().set_size(WindowSize::Logical(LogicalSize::new(sw as f32 / sf, 30.0)));
         macbar.window().set_position(WindowPosition::Physical(PhysicalPosition::new(0, 0)));
         macbar.show().ok();
-        let dw = 640.0;
-        let dh = if a.dock_peek { 14.0 } else { 88.0 };
+        let dw: f32 = 640.0;
+        let dh: f32 = if a.dock_peek { 14.0 } else { 88.0 };
         macdock.window().set_size(WindowSize::Logical(LogicalSize::new(dw, dh)));
-        macdock.window().set_position(WindowPosition::Physical(PhysicalPosition::new((sw - dw as i32) / 2, sh - dh as i32 - 6)));
+        macdock.window().set_position(WindowPosition::Physical(PhysicalPosition::new((sw - (dw * sf) as i32) / 2, work_bottom() - ((dh + 6.0) * sf) as i32)));
         macdock.set_peek(a.dock_peek);
         macdock.show().ok();
+        #[cfg(windows)]
+        {
+            style_window("Morph Menu Bar", (sw, (30.0 * sf) as i32), 0, true);
+            style_window("Morph Dock", ((dw * sf) as i32, (dh * sf) as i32), (22.0 * sf) as i32, true);
+        }
     } else {
         macbar.hide().ok();
         macdock.hide().ok();
@@ -1279,10 +1537,10 @@ fn sync_all(app: &Rc<RefCell<App>>, island: &IslandWindow, settings: &SettingsWi
     let clock = now.format("%H:%M").to_string();
     let date = indonesia_date(now);
     let greeting = match now.hour() {
-        4..=10 => "Selamat pagi, Qin Mu!",
-        11..=14 => "Selamat siang, Qin Mu!",
-        15..=18 => "Selamat sore, Qin Mu!",
-        _ => "Selamat malam, Qin Mu!",
+        4..=10 => "Selamat pagi, Fathul!",
+        11..=14 => "Selamat siang, Fathul!",
+        15..=18 => "Selamat sore, Fathul!",
+        _ => "Selamat malam, Fathul!",
     };
     let battery_text = if a.battery >= 0 { format!("{}%", a.battery) } else { "—".to_string() };
     let (prayer_next, prayer_list) = prayer_info(&a.cfg);
@@ -1324,6 +1582,10 @@ fn sync_all(app: &Rc<RefCell<App>>, island: &IslandWindow, settings: &SettingsWi
     settings.set_mood(a.mood);
     settings.set_mascot_style(a.cfg.style);
     settings.set_accent(accent_color(&a.cfg));
+    let body = Color::from_rgb_u8(a.cfg.body.0, a.cfg.body.1, a.cfg.body.2);
+    island.global::<Skin>().set_body(body);
+    settings.global::<Skin>().set_body(body);
+    settings.set_body_hue(a.cfg.body_hue);
     settings.set_always_top(a.cfg.always_top);
     settings.set_autostart(a.cfg.autostart);
     settings.set_start_minimized(a.cfg.start_minimized);
@@ -1369,24 +1631,44 @@ fn sync_all(app: &Rc<RefCell<App>>, island: &IslandWindow, settings: &SettingsWi
     macbar.set_battery_text(battery_text.into());
     macdock.set_running(ModelRc::new(VecModel::from(a.dock_running.to_vec())));
     drop(a);
-    layout_island(app, island, false);
     layout_mac(app, macbar, macdock);
 }
 
-// ---------------- tick berkala (~30 fps, throttle saat peek) ----------------
+// ---------------- tick berkala (~60 fps) ----------------
 fn tick(app: &Rc<RefCell<App>>, island: &IslandWindow, settings: &SettingsWindow, macbar: &MacBarWindow, macdock: &MacDockWindow) {
     let now = Instant::now();
-    let (peek, demo) = { let a = app.borrow(); (a.peek, a.demo) };
+    let demo = app.borrow().demo;
     let tick_no = { let mut a = app.borrow_mut(); a.tick += 1; a.tick };
-    // saat peek: cukup cek hover/animasi mini 4x/detik (CPU idle ~0)
-    if peek && tick_no % 8 != 0 { return; }
+    step_island(app, island);
+    #[cfg(windows)]
+    if tick_no % 60 == 2 {
+        let (w, h, _, _, kind) = app.borrow().morph.applied;
+        let sf = island.window().scale_factor();
+        let radius = ((h as f32 / sf / 2.0).min(26.0) * sf).round() as i32;
+        apply_window_region(w, h, kind, radius);
+        if settings.window().is_visible() {
+            let size = settings.window().size();
+            let sf = settings.window().scale_factor();
+            style_window("Pengaturan Morph", (size.width as i32, size.height as i32), (20.0 * sf) as i32, false);
+        }
+    }
+    let picked = app.borrow().tray_rx.as_ref().and_then(|rx| rx.try_recv().ok());
+    match picked {
+        Some(TRAY_SETTINGS) => open_settings_page(settings, 0),
+        Some(TRAY_SHOW) => { let mut a = app.borrow_mut(); a.peek = false; a.last_interact = now; a.morph.hover_at = Some(now + Duration::from_secs(3)); }
+        Some(TRAY_QUIT) => { slint::quit_event_loop().ok(); }
+        _ => {}
+    }
+    let peek = app.borrow().peek;
+    // saat peek: maskot mini cukup 8x/detik supaya CPU tetap ringan
+    if peek && !app.borrow().hover && tick_no % 8 != 0 { return; }
 
     // --- logika berkala tiap ~0,5 detik ---
-    if tick_no % 15 == 1 || peek {
+    if tick_no % 30 == 1 || peek {
         let mut need_sync = false;
         {
             let mut a = app.borrow_mut();
-            if tick_no % 300 == 1 {
+            if tick_no % 600 == 1 {
                 let (b, ch) = battery_info();
                 if b >= 0 { a.battery = b; a.charging = ch; }
                 if let Some(br) = brightness_read() { a.cfg.brightness = br; }
@@ -1437,6 +1719,9 @@ fn tick(app: &Rc<RefCell<App>>, island: &IslandWindow, settings: &SettingsWindow
                         && now.duration_since(a.last_interact).as_secs() >= a.cfg.autohide_sec.max(2) as u64 {
                         a.expanded = false; need_sync = true;
                     }
+                } else if a.expanded && !a.hover
+                    && a.morph.hover_at.map(|t| t.elapsed() > Duration::from_millis(1500)).unwrap_or(false) {
+                    a.expanded = false; a.last_interact = now; need_sync = true;
                 } else if a.hover {
                     a.last_interact = now;
                     if a.peek { a.peek = false; need_sync = true; }
@@ -1451,6 +1736,16 @@ fn tick(app: &Rc<RefCell<App>>, island: &IslandWindow, settings: &SettingsWindow
                 }
             }
             // dock auto-hide
+            if a.cfg.mac_desktop {
+                if let Some((cx, cy)) = cursor_pos() {
+                    let (sw, _) = screen_size();
+                    let sf = macdock.window().scale_factor().max(0.5);
+                    let half = (320.0 * sf) as i32;
+                    let height = (if a.dock_peek { 22.0 } else { 100.0 } * sf) as i32;
+                    a.dock_hover = (cx - sw / 2).abs() <= half && cy >= work_bottom() - height;
+                    if a.dock_hover { a.dock_last_hover = now; }
+                }
+            }
             if a.cfg.mac_desktop && a.cfg.dock_autohide && !demo {
                 let should_peek = !a.dock_hover
                     && now.duration_since(a.dock_last_hover).as_secs() >= 2;
@@ -1500,7 +1795,7 @@ fn tick(app: &Rc<RefCell<App>>, island: &IslandWindow, settings: &SettingsWindow
             }
             play_demo_melody(app);
         }
-        if need_sync || tick_no % 30 == 1 {
+        if need_sync || tick_no % 60 == 1 {
             sync_all(app, island, settings, macbar, macdock);
         }
     }
@@ -1511,7 +1806,8 @@ fn tick(app: &Rc<RefCell<App>>, island: &IslandWindow, settings: &SettingsWindow
         let size = island.window().size();
         (pos.x as f32 + size.width as f32 / 2.0, pos.y as f32 + size.height as f32 / 2.0)
     };
-    let anim = compute_anim(&mut app.borrow_mut(), center);
+    let dt = if peek { 0.128 } else { 0.016 };
+    let anim = compute_anim(&mut app.borrow_mut(), center, dt);
     sync_anim(island, settings, &anim);
     let a = app.borrow();
     if a.music_playing && a.cfg.lyrics_on {
@@ -1525,7 +1821,25 @@ fn tick(app: &Rc<RefCell<App>>, island: &IslandWindow, settings: &SettingsWindow
 // ---------------- callback ----------------
 fn open_settings_page(settings: &SettingsWindow, page: i32) {
     settings.set_page(page);
+    let was_visible = settings.window().is_visible();
     settings.show().ok();
+    if !was_visible { place_settings(settings); }
+    #[cfg(windows)]
+    {
+        let sf = settings.window().scale_factor();
+        let size = settings.window().size();
+        style_window("Pengaturan Morph", (size.width as i32, size.height as i32), (20.0 * sf) as i32, false);
+    }
+}
+
+fn place_settings(settings: &SettingsWindow) {
+    let sf = settings.window().scale_factor().max(0.5);
+    let ((sw, _), bottom) = (screen_size(), work_bottom());
+    let w = 960.0f32.min(sw as f32 / sf - 16.0);
+    let h = 680.0f32.min(bottom as f32 / sf - 16.0);
+    settings.window().set_size(WindowSize::Logical(LogicalSize::new(w, h)));
+    settings.window().set_position(WindowPosition::Physical(PhysicalPosition::new(
+        ((sw - (w * sf) as i32) / 2).max(0), ((bottom - (h * sf) as i32) / 2).max(0))));
 }
 
 fn restart_qr_server(app: &Rc<RefCell<App>>, settings: &SettingsWindow, new_token: bool) {
@@ -1560,17 +1874,6 @@ fn wire_callbacks(app: &Rc<RefCell<App>>, island: Rc<IslandWindow>, settings: Rc
     // --- island ---
     {
         let (app, island, settings, macbar, macdock) = (app.clone(), island.clone(), settings.clone(), macbar.clone(), macdock.clone());
-        island.clone().on_hover_changed(move |h| {
-            {
-                let mut a = app.borrow_mut();
-                a.hover = h;
-                if h { a.last_interact = Instant::now(); a.peek = false; }
-            }
-            if h { sync!(&app, &island, &settings, &macbar, &macdock); }
-        });
-    }
-    {
-        let (app, island, settings, macbar, macdock) = (app.clone(), island.clone(), settings.clone(), macbar.clone(), macdock.clone());
         island.clone().on_mascot_clicked(move || {
             interact(&app);
             let (taps, anger) = {
@@ -1601,11 +1904,18 @@ fn wire_callbacks(app: &Rc<RefCell<App>>, island: Rc<IslandWindow>, settings: Rc
         let (app2, island2) = (app.clone(), island.clone());
         island.clone().on_drag_move(move |x, y| {
             interact(&app2);
-            if let Some((gx, gy)) = app2.borrow().drag_grab {
-                let pos = island2.window().position();
-                island2.window().set_position(WindowPosition::Physical(PhysicalPosition::new(
-                    pos.x + (x - gx) as i32, pos.y + (y - gy) as i32)));
-            }
+            let Some((gx, gy)) = app2.borrow().drag_grab else { return };
+            let pos = island2.window().position();
+            let sf = island2.window().scale_factor();
+            let (nx, ny) = (pos.x + ((x - gx) * sf) as i32, pos.y + ((y - gy) * sf) as i32);
+            let mut a = app2.borrow_mut();
+            let (w, h) = (a.morph.applied.0, a.morph.applied.1);
+            if a.cfg.model == 1 { a.morph.float_pos = Some((nx + w / 2, ny)); }
+            else if a.cfg.model == 2 && !a.expanded { a.morph.bubble_pos = Some((nx, ny)); }
+            else { return; }
+            a.morph.applied = (w, h, nx, ny, a.morph.applied.4);
+            drop(a);
+            island2.window().set_position(WindowPosition::Physical(PhysicalPosition::new(nx, ny)));
         });
     }
     {
@@ -1630,9 +1940,7 @@ fn wire_callbacks(app: &Rc<RefCell<App>>, island: Rc<IslandWindow>, settings: Rc
                 a.expanded = m != 2;
                 a.peek = false;
                 a.cfg.save();
-                a.layout_key.clear();
             }
-            island.window().set_position(WindowPosition::Physical(PhysicalPosition::new(0, 0)));
             sync!(&app, &island, &settings, &macbar, &macdock);
         });
     }
@@ -1753,6 +2061,11 @@ fn wire_callbacks(app: &Rc<RefCell<App>>, island: Rc<IslandWindow>, settings: Rc
             a.settings_max = !a.settings_max;
             let (w, h) = if a.settings_max { (1180.0, 780.0) } else { (960.0, 680.0) };
             settings2.window().set_size(WindowSize::Logical(LogicalSize::new(w, h)));
+            #[cfg(windows)]
+            {
+                let sf = settings2.window().scale_factor();
+                style_window("Pengaturan Morph", ((w * sf) as i32, (h * sf) as i32), (20.0 * sf) as i32, false);
+            }
         });
         let app2 = app.clone();
         settings.clone().on_drag_start(move |x, y| { app2.borrow_mut().settings_drag_grab = Some((x, y)); });
@@ -1760,8 +2073,9 @@ fn wire_callbacks(app: &Rc<RefCell<App>>, island: Rc<IslandWindow>, settings: Rc
         settings.clone().on_drag_move(move |x, y| {
             if let Some((gx, gy)) = app2.borrow().settings_drag_grab {
                 let pos = settings2.window().position();
+                let sf = settings2.window().scale_factor();
                 settings2.window().set_position(WindowPosition::Physical(PhysicalPosition::new(
-                    pos.x + (x - gx) as i32, pos.y + (y - gy) as i32)));
+                    pos.x + ((x - gx) * sf) as i32, pos.y + ((y - gy) * sf) as i32)));
             }
         });
     }
@@ -1790,7 +2104,7 @@ fn wire_callbacks(app: &Rc<RefCell<App>>, island: Rc<IslandWindow>, settings: Rc
                     "move" => { a.cfg.move_on = v; a.next_move = Instant::now() + Duration::from_secs((a.cfg.move_min.max(1) * 60) as u64); }
                     "prayer" => a.cfg.prayer_on = v,
                     "sound" => a.cfg.mascot_sound = v,
-                    "mac-desktop" => { a.cfg.mac_desktop = v; a.layout_key.clear(); }
+                    "mac-desktop" => { a.cfg.mac_desktop = v; }
                     "mac-window" => a.cfg.mac_window = v,
                     _ => {}
                 }
@@ -1841,7 +2155,8 @@ fn wire_callbacks(app: &Rc<RefCell<App>>, island: Rc<IslandWindow>, settings: Rc
                 let mut a = app.borrow_mut();
                 match key.as_str() {
                     "volume" => { a.cfg.volume = v; if let Some(sink) = &a.sink { sink.set_volume(v); } }
-                    "scale" => { a.cfg.scale = v; a.layout_key.clear(); }
+                    "scale" => a.cfg.scale = v,
+                    "hue" => { a.cfg.body_hue = v; a.cfg.body = hue_rgb(v); }
                     _ => {}
                 }
                 a.cfg.save();
@@ -1855,6 +2170,17 @@ fn wire_callbacks(app: &Rc<RefCell<App>>, island: Rc<IslandWindow>, settings: Rc
             {
                 let mut a = app.borrow_mut();
                 a.cfg.accent = (c.red(), c.green(), c.blue());
+                a.cfg.save();
+            }
+            sync!(&app, &island, &settings, &macbar, &macdock);
+        });
+    }
+    {
+        let (app, island, settings, macbar, macdock) = (app.clone(), island.clone(), settings.clone(), macbar.clone(), macdock.clone());
+        settings.clone().on_body_pick(move |c| {
+            {
+                let mut a = app.borrow_mut();
+                a.cfg.body = (c.red(), c.green(), c.blue());
                 a.cfg.save();
             }
             sync!(&app, &island, &settings, &macbar, &macdock);
@@ -1885,9 +2211,7 @@ fn wire_callbacks(app: &Rc<RefCell<App>>, island: Rc<IslandWindow>, settings: Rc
                     a.peek = false;
                     a.last_interact = Instant::now();
                     a.cfg.save();
-                    a.layout_key.clear();
-                    drop(a);
-                    island.window().set_position(WindowPosition::Physical(PhysicalPosition::new(0, 0)));
+                        drop(a);
                 }
                 "new-qr" => restart_qr_server(&app, &settings, true),
                 "open-downloads" => open_path(&downloads_dir()),
@@ -1938,14 +2262,6 @@ fn wire_callbacks(app: &Rc<RefCell<App>>, island: Rc<IslandWindow>, settings: Rc
         });
     }
     {
-        let app2 = app.clone();
-        macdock.clone().on_hover_changed(move |h| {
-            let mut a = app2.borrow_mut();
-            a.dock_hover = h;
-            if h { a.dock_last_hover = Instant::now(); a.dock_peek = false; }
-        });
-    }
-    {
         let (app, island, settings, macbar, macdock) = (app.clone(), island.clone(), settings.clone(), macbar.clone(), macdock.clone());
         macdock.clone().on_dock_clicked(move |idx| {
             {
@@ -1965,6 +2281,16 @@ fn wire_callbacks(app: &Rc<RefCell<App>>, island: Rc<IslandWindow>, settings: Rc
         });
     }
 }
+
+/// Saluran menu ikon tray (hanya Windows).
+#[cfg(windows)]
+fn tray_channel() -> Option<Receiver<i32>> {
+    let (tx, rx) = channel();
+    start_tray(tx);
+    Some(rx)
+}
+#[cfg(not(windows))]
+fn tray_channel() -> Option<Receiver<i32>> { None }
 
 // ---------------- masuk ----------------
 fn main() {
@@ -2034,7 +2360,6 @@ fn run() {
     let macbar = Rc::new(MacBarWindow::new().expect("menu bar gagal dibuat"));
     let macdock = Rc::new(MacDockWindow::new().expect("dock gagal dibuat"));
     settings.hide().ok();
-    settings.window().set_position(WindowPosition::Physical(PhysicalPosition::new(150, 70)));
     macbar.hide().ok();
     macdock.hide().ok();
 
@@ -2050,7 +2375,7 @@ fn run() {
         expanded: false, hover: false, reminder: 0, reminder_prayer_name: String::new(),
         mood: 0, mood_since: now_i, mood_until: None, taps: 0, last_tap: None,
         last_interact: now_i, popup_until: None,
-        started: now_i, prop_val: 0.0, eye: (0.0, 0.0),
+        started: now_i, prop_val: 0.0, eye: (0.0, 0.0), limbs: (0.0, 0.0),
         prayer_fired: HashSet::new(), prayer_snooze_until: None,
         drag_grab: None, settings_drag_grab: None, settings_max: false,
         _stream: None, sink: None, music_playing: false, music_demo: false,
@@ -2060,7 +2385,8 @@ fn run() {
         last_file: "Belum ada file diterima".into(),
         qr_status,
         status_text: String::new(), battery: -1, charging: false, tick: 0,
-        layout_key: String::new(),
+        morph: Morph::default(),
+        tray_rx: tray_channel(),
         dock_peek: false, dock_hover: false, dock_last_hover: now_i,
         dock_running: [true, false, false, false, false, false, false, false, false, false],
         update: Arc::new(Mutex::new(UpdateState {
@@ -2099,7 +2425,8 @@ fn run() {
     wire_callbacks(&app, island.clone(), settings.clone(), macbar.clone(), macdock.clone());
     sync_all(&app, &island, &settings, &macbar, &macdock);
     island.show().ok();
-    layout_island(&app, &island, true);
+    app.borrow_mut().morph.applied = (0, 0, 0, 0, 0); // paksa terapkan setelah jendela ada
+    step_island(&app, &island);
     log_step("jendela island tampil");
 
     // cek pembaruan otomatis saat mulai (thread latar, tidak mengganggu)
@@ -2111,7 +2438,7 @@ fn run() {
     let timer = Timer::default();
     {
         let (app, island, settings, macbar, macdock) = (app.clone(), island.clone(), settings.clone(), macbar.clone(), macdock.clone());
-        timer.start(TimerMode::Repeated, Duration::from_millis(33), move || {
+        timer.start(TimerMode::Repeated, Duration::from_millis(16), move || {
             tick(&app, &island, &settings, &macbar, &macdock);
         });
     }

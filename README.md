@@ -195,6 +195,6 @@ MORPH_CHECK_UPDATE_CLI=1 ./target/release/morph
 
 ## Lisensi & kredit
 
-[MIT](LICENSE) © 2026 Qin Mu. Aset desain (lembar karakter, pose, storyboard,
+[MIT](LICENSE) © 2026 Fathul. Aset desain (lembar karakter, pose, storyboard,
 ikon) ada di `assets/design/` dan `assets/icon.*`, dibuat untuk proyek Morph
-milik Qin Mu. Dibangun dengan Rust, Slint, rodio, qrcode, ureq/rustls.
+milik Fathul. Dibangun dengan Rust, Slint, rodio, qrcode, ureq/rustls.

@@ -8,8 +8,8 @@ fn main() {
         res.set_icon("assets/icon.ico");
         res.set("ProductName", "Morph");
         res.set("FileDescription", "Morph — dynamic island desktop dengan maskot interaktif");
-        res.set("CompanyName", "Qin Mu");
-        res.set("LegalCopyright", "Copyright (c) 2026 Qin Mu — MIT License");
+        res.set("CompanyName", "Fathul");
+        res.set("LegalCopyright", "Copyright (c) 2026 Fathul — MIT License");
         res.set("FileVersion", env!("CARGO_PKG_VERSION"));
         res.set("ProductVersion", env!("CARGO_PKG_VERSION"));
         if let Err(e) = res.compile() {

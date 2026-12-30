@@ -6,6 +6,41 @@
 // dari Rust (squash/stretch, napas, kedip, mata mengikuti kursor, prop
 // masuk dari belakang badan dengan easing). Bukan gambar diam bergantian.
 
+export global Skin {
+    in property <color> body: #262c35;
+}
+
+component Icon inherits Path {
+    in property <string> name;
+    in property <color> tint: #cbd5e1;
+    width: 20px; height: 20px;
+    viewbox-width: 24; viewbox-height: 24;
+    fill: transparent; stroke: root.tint; stroke-width: 1.7px;
+    commands: root.name == "home" ? "M 3 11 L 12 4 L 21 11 M 5 10 L 5 20 L 19 20 L 19 10" :
+        root.name == "music" ? "M 9 18 L 9 5 L 19 3 L 19 16 M 9 18 A 3 3 0 1 1 3 18 A 3 3 0 1 1 9 18 M 19 16 A 3 3 0 1 1 13 16 A 3 3 0 1 1 19 16" :
+        root.name == "clock" ? "M 21 12 A 9 9 0 1 1 3 12 A 9 9 0 1 1 21 12 M 12 7 L 12 12 L 16 14" :
+        root.name == "drop" ? "M 12 3 C 12 3 5 11 5 15 C 5 19 8 21 12 21 C 16 21 19 19 19 15 C 19 11 12 3 12 3 Z" :
+        root.name == "moon" ? "M 20 14 C 18.5 15 17 15.5 15 15.5 C 10.5 15.5 8 12.5 8 9 C 8 7 9 5 10 4 C 6 5 3.5 8 3.5 12 C 3.5 17 7.5 20.5 12 20.5 C 16 20.5 19 18 20 14 Z" :
+        root.name == "send" ? "M 4 12 L 21 4 L 14 21 L 11 14 Z" :
+        root.name == "gear" ? "M 4 7 L 14 7 M 18 7 L 20 7 M 4 17 L 6 17 M 10 17 L 20 17 M 18 7 A 2 2 0 1 1 14 7 A 2 2 0 1 1 18 7 M 10 17 A 2 2 0 1 1 6 17 A 2 2 0 1 1 10 17" :
+        root.name == "down" ? "M 6 9 L 12 15 L 18 9" :
+        root.name == "up" ? "M 6 15 L 12 9 L 18 15" :
+        root.name == "pause" ? "M 9 5 L 9 19 M 15 5 L 15 19" :
+        root.name == "close" ? "M 6 6 L 18 18 M 18 6 L 6 18" :
+        root.name == "minus" ? "M 5 12 L 19 12" :
+        root.name == "bell" ? "M 6 17 L 6 11 C 6 7 8.5 4.5 12 4.5 C 15.5 4.5 18 7 18 11 L 18 17 M 4 17 L 20 17 M 10 20 L 14 20" :
+        root.name == "face" ? "M 21 12 A 9 9 0 1 1 3 12 A 9 9 0 1 1 21 12 M 9 9 L 9 11 M 15 9 L 15 11 M 8 15 C 10 17 14 17 16 15" :
+        root.name == "monitor" ? "M 3 5 L 21 5 L 21 16 L 3 16 Z M 9 20 L 15 20 M 12 16 L 12 20" :
+        root.name == "folder" ? "M 3 6 L 9 6 L 11 8 L 21 8 L 21 18 L 3 18 Z" :
+        root.name == "globe" ? "M 21 12 A 9 9 0 1 1 3 12 A 9 9 0 1 1 21 12 M 3 12 L 21 12 M 12 3 C 7 8 7 16 12 21 C 17 16 17 8 12 3" :
+        root.name == "mail" ? "M 3 6 L 21 6 L 21 18 L 3 18 Z M 3 7 L 12 13 L 21 7" :
+        root.name == "map" ? "M 3 6 L 9 4 L 15 6 L 21 4 L 21 18 L 15 20 L 9 18 L 3 20 Z M 9 4 L 9 18 M 15 6 L 15 20" :
+        root.name == "image" ? "M 3 5 L 21 5 L 21 19 L 3 19 Z M 3 16 L 9 11 L 13 15 L 16 13 L 21 17" :
+        root.name == "tv" ? "M 3 6 L 21 6 L 21 17 L 3 17 Z M 8 21 L 16 21" :
+        root.name == "trash" ? "M 4 7 L 20 7 M 9 7 L 9 4 L 15 4 L 15 7 M 6 7 L 7 20 L 17 20 L 18 7" :
+        "";
+}
+
 component Mascot inherits Rectangle {
     in property <int> mood: 0; // 0 diam 1 senang 2 marah 3 musik 4 minum 5 gerak 6 shalat 7 tidur 8 menguap
     in property <color> accent: #14b8a6;
@@ -40,20 +75,20 @@ component Mascot inherits Rectangle {
     if root.mood == 4 || root.mood == 3: Rectangle {
         x: parent.width * (0.06 + 0.10 * root.prop); y: parent.height * (0.40 + 0.24 * root.prop);
         width: parent.width * 0.15; height: parent.height * 0.24;
-        background: #20262f; border-radius: self.width / 2; transform-rotation: 24deg - 20deg * root.prop;
+        background: Skin.body.darker(15%); border-radius: self.width / 2; transform-rotation: 24deg - 20deg * root.prop;
     }
     if root.mood == 4 || root.mood == 3: Rectangle {
         x: parent.width * (0.79 - 0.10 * root.prop); y: parent.height * (0.40 + 0.24 * root.prop);
         width: parent.width * 0.15; height: parent.height * 0.24;
-        background: #20262f; border-radius: self.width / 2; transform-rotation: -24deg + 20deg * root.prop;
+        background: Skin.body.darker(15%); border-radius: self.width / 2; transform-rotation: -24deg + 20deg * root.prop;
     }
 
     blob := Rectangle {
         x: root.bx; y: root.by; width: root.bw; height: root.bh;
-        background: root.style == 3 ? #0b1220 : (root.style == 0 ? @linear-gradient(180deg, #3a434f 0%, #232932 55%, #171c23 100%) : #262c35);
+        background: root.style == 3 ? Skin.body.darker(60%) : (root.style == 0 ? @linear-gradient(180deg, Skin.body.brighter(35%) 0%, Skin.body 55%, Skin.body.darker(35%) 100%) : Skin.body);
         border-radius: root.style == 2 ? 6px : self.width * 0.46;
         border-width: root.style == 3 ? 3px : (root.style == 1 ? 0px : 1.5px);
-        border-color: root.style == 3 ? root.accent : #454f5b;
+        border-color: root.style == 3 ? root.accent : Skin.body.brighter(60%);
         drop-shadow-blur: root.style == 3 ? 14px : (root.style == 0 ? 8px : 0px);
         drop-shadow-color: root.style == 3 ? root.accent : #00000066;
         drop-shadow-offset-y: 3px;
@@ -116,31 +151,31 @@ component Mascot inherits Rectangle {
 
     if root.mood == 0 || root.mood == 1 || root.mood == 7 || root.mood == 8: Rectangle {
         x: parent.width*0.03; y: parent.height*0.52; width: parent.width*0.16; height: parent.height*0.26;
-        background: #262c35; border-radius: self.width/2; transform-rotation: 18deg + root.arm*14deg;
+        background: Skin.body; border-radius: self.width/2; transform-rotation: 18deg + root.arm*14deg;
     }
     if root.mood == 0 || root.mood == 1 || root.mood == 7 || root.mood == 8: Rectangle {
         x: parent.width*0.81; y: parent.height*(root.mood == 1 ? 0.30 : 0.52); width: parent.width*0.16; height: parent.height*0.26;
-        background: #262c35; border-radius: self.width/2; transform-rotation: root.mood == 1 ? -52deg + root.arm*26deg : -18deg - root.arm*14deg;
+        background: Skin.body; border-radius: self.width/2; transform-rotation: root.mood == 1 ? -52deg + root.arm*26deg : -18deg - root.arm*14deg;
     }
     if root.mood == 2: Rectangle {
         x: parent.width*0.24; y: parent.height*0.62; width: parent.width*0.52; height: parent.height*0.11;
-        background: #1f242c; border-radius: self.height/2; transform-rotation: 7deg;
+        background: Skin.body.darker(20%); border-radius: self.height/2; transform-rotation: 7deg;
     }
     if root.mood == 2: Rectangle {
         x: parent.width*0.24; y: parent.height*0.62; width: parent.width*0.52; height: parent.height*0.11;
-        background: #262c35; border-radius: self.height/2; transform-rotation: -7deg;
+        background: Skin.body; border-radius: self.height/2; transform-rotation: -7deg;
     }
     if root.mood == 5: Rectangle {
         x: parent.width*(0.14 - 0.04*root.prop); y: parent.height*(0.28 - 0.22*root.prop); width: parent.width*0.14; height: parent.height*0.38;
-        background: #262c35; border-radius: self.width/2; transform-rotation: -8deg - 20deg*root.prop + root.arm*8deg;
+        background: Skin.body; border-radius: self.width/2; transform-rotation: -8deg - 20deg*root.prop + root.arm*8deg;
     }
     if root.mood == 5: Rectangle {
         x: parent.width*(0.72 + 0.04*root.prop); y: parent.height*(0.28 - 0.22*root.prop); width: parent.width*0.14; height: parent.height*0.38;
-        background: #262c35; border-radius: self.width/2; transform-rotation: 8deg + 20deg*root.prop - root.arm*8deg;
+        background: Skin.body; border-radius: self.width/2; transform-rotation: 8deg + 20deg*root.prop - root.arm*8deg;
     }
     if root.mood == 6: Rectangle {
         x: parent.width*0.40; y: parent.height*0.58; width: parent.width*0.20; height: parent.height*0.10;
-        background: #1f242c; border-radius: self.height/2; opacity: root.prop;
+        background: Skin.body.darker(20%); border-radius: self.height/2; opacity: root.prop;
     }
 
     if root.mood == 3: Path {
@@ -166,15 +201,22 @@ component Mascot inherits Rectangle {
 }
 
 component IconBtn inherits Rectangle {
-    in property <string> glyph;
+    in property <string> icon;
     in property <bool> active: false;
+    in property <bool> danger: false;
     in property <color> accent: #14b8a6;
     callback clicked();
-    width: 40px; height: 40px; border-radius: 12px;
-    background: root.active ? #134e4a : (ta.has-hover ? #232830 : transparent);
-    border-width: root.active ? 1.5px : 0px; border-color: root.accent;
-    animate background { duration: 140ms; }
-    Text { text: root.glyph; color: root.active ? #5eead4 : #cbd5e1; font-size: 19px; horizontal-alignment: center; vertical-alignment: center; }
+    width: 40px; height: 40px;
+    bg := Rectangle {
+        width: ta.pressed ? parent.width - 6px : parent.width;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: root.active ? #134e4a : (ta.has-hover ? (root.danger ? #dc2626 : #262d38) : transparent);
+        animate background { duration: 160ms; }
+        animate width { duration: 120ms; easing: ease-out; }
+    }
+    Icon { x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; name: root.icon;
+        tint: root.active ? #5eead4 : (ta.has-hover ? white : #cbd5e1); }
     ta := TouchArea { clicked => { root.clicked(); } }
 }
 
@@ -187,8 +229,10 @@ component PillBtn inherits Rectangle {
     height: 38px; border-radius: 19px; background: root.active ? #134e4a : root.bg;
     border-width: root.active ? 1.5px : 0px; border-color: #2dd4bf;
     horizontal-stretch: 1;
+    opacity: pill.pressed ? 0.7 : (pill.has-hover ? 0.88 : 1);
+    animate opacity { duration: 120ms; }
     Text { text: root.label; color: root.active ? #5eead4 : root.fg; font-size: 14px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
-    TouchArea { clicked => { root.clicked(); } }
+    pill := TouchArea { clicked => { root.clicked(); } }
 }
 
 component SliderC inherits Rectangle {
@@ -242,7 +286,7 @@ export component IslandWindow inherits Window {
     in property <float> yawn: 0;
     in property <string> clock: "10:24";
     in property <string> date-str: "Selasa, 29 Desember 2026";
-    in property <string> greeting: "Halo, Qin Mu!";
+    in property <string> greeting: "Halo, Fathul!";
     in property <float> volume: 0.65;
     in property <float> brightness: 0.8;
     in property <string> battery-text: "—";
@@ -259,6 +303,12 @@ export component IslandWindow inherits Window {
     in property <string> status-text: "";
     in property <string> prayer-next: "";
 
+    // bentuk island: isi memakai ukuran target, jendela dianimasikan pegas dari Rust
+    in property <bool> compact: false;
+    in property <length> content-w: 660px;
+    in property <length> content-h: 68px;
+    property <length> corner: min(root.height / 2, 26px);
+
     callback mascot-clicked();
     callback drag-start(length, length);
     callback drag-move(length, length);
@@ -270,7 +320,6 @@ export component IslandWindow inherits Window {
     callback music-toggle();
     callback volume-changed(float);
     callback brightness-changed(float);
-    callback hover-changed(bool);
     callback model-pick(int);
     callback toggle-always-show();
 
@@ -291,10 +340,6 @@ export component IslandWindow inherits Window {
             Text { text: root.music-playing ? "♪ " + root.song-title : root.clock; color: #cbd5e1; font-size: 13px; font-weight: 700; vertical-alignment: center; overflow: elide; max-width: 220px; }
             Rectangle { width: 34px; height: 5px; border-radius: 3px; background: #475569; y: 13px; }
         }
-        TouchArea {
-            changed has-hover => { root.hover-changed(self.has-hover); }
-            clicked => { root.hover-changed(true); }
-        }
     }
 
     // ---------- MODEL GELEMBUNG ----------
@@ -312,7 +357,6 @@ export component IslandWindow inherits Window {
         }
         TouchArea {
             property <length> down-x; property <length> down-y; property <bool> dragged;
-            changed has-hover => { root.hover-changed(self.has-hover); }
             pointer-event(e) => {
                 if (e.kind == PointerEventKind.down) { self.down-x = self.mouse-x; self.down-y = self.mouse-y; self.dragged = false; root.drag-start(self.mouse-x, self.mouse-y); }
                 if (e.kind == PointerEventKind.up && !self.dragged) { root.mascot-clicked(); }
@@ -328,18 +372,19 @@ export component IslandWindow inherits Window {
     if root.capsule && !root.peek: Rectangle {
         width: parent.width; height: parent.height;
         background: #0e1116f2;
-        border-bottom-left-radius: root.expanded || root.reminder != 0 ? 26px : 32px;
-        border-bottom-right-radius: root.expanded || root.reminder != 0 ? 26px : 32px;
-        border-top-left-radius: root.mode == 0 || (root.mode == 2 && root.capsule) ? 0px : (root.expanded || root.reminder != 0 ? 26px : 32px);
-        border-top-right-radius: root.mode == 0 || (root.mode == 2 && root.capsule) ? 0px : (root.expanded || root.reminder != 0 ? 26px : 32px);
+        border-bottom-left-radius: root.corner;
+        border-bottom-right-radius: root.corner;
+        border-top-left-radius: root.mode == 1 ? root.corner : 0px;
+        border-top-right-radius: root.mode == 1 ? root.corner : 0px;
+        clip: true;
         border-width: 1px; border-color: #2c313a;
         drop-shadow-blur: root.mode == 1 ? 22px : 10px; drop-shadow-color: #00000066; drop-shadow-offset-y: 5px;
 
-        // pendeteksi hover di belakang isi (untuk auto-hide)
-        TouchArea { changed has-hover => { root.hover-changed(self.has-hover); } }
-
         VerticalLayout {
-            padding: 10px; spacing: 8px;
+            x: (parent.width - self.width) / 2; y: 0px;
+            width: root.content-w; height: root.content-h;
+            padding: root.compact ? 5px : 10px; spacing: 8px;
+            alignment: start;
 
             HorizontalLayout {
                 height: 46px; spacing: 6px; alignment: center;
@@ -359,15 +404,12 @@ export component IslandWindow inherits Window {
                         }
                     }
                 }
-                if !root.music-playing: IconBtn { glyph: "⌂"; active: root.expanded; accent: root.accent; clicked => { root.icon-clicked(0); } }
-                if !root.music-playing: IconBtn { glyph: "≡"; accent: root.accent; clicked => { root.icon-clicked(1); } }
-                if !root.music-playing: IconBtn { glyph: "♪"; accent: root.accent; clicked => { root.icon-clicked(2); } }
-                if !root.music-playing: IconBtn { glyph: "🔊"; accent: root.accent; clicked => { root.icon-clicked(3); } }
-                if !root.music-playing: IconBtn { glyph: "◷"; accent: root.accent; clicked => { root.icon-clicked(4); } }
-                if !root.music-playing: IconBtn { glyph: "💧"; accent: root.accent; clicked => { root.icon-clicked(5); } }
-                if !root.music-playing: IconBtn { glyph: "☾"; accent: root.accent; clicked => { root.icon-clicked(6); } }
-                if !root.music-playing: IconBtn { glyph: "▦"; accent: root.accent; clicked => { root.icon-clicked(7); } }
-                if !root.music-playing: IconBtn { glyph: "▭"; accent: root.accent; clicked => { root.icon-clicked(8); } }
+                if !root.compact && !root.music-playing: IconBtn { icon: "home"; active: root.expanded; accent: root.accent; clicked => { root.icon-clicked(0); } }
+                if !root.compact && !root.music-playing: IconBtn { icon: "music"; accent: root.accent; clicked => { root.icon-clicked(2); } }
+                if !root.compact && !root.music-playing: IconBtn { icon: "clock"; accent: root.accent; clicked => { root.icon-clicked(4); } }
+                if !root.compact && !root.music-playing: IconBtn { icon: "drop"; accent: root.accent; clicked => { root.icon-clicked(5); } }
+                if !root.compact && !root.music-playing: IconBtn { icon: "moon"; accent: root.accent; clicked => { root.icon-clicked(6); } }
+                if !root.compact && !root.music-playing: IconBtn { icon: "send"; accent: root.accent; clicked => { root.icon-clicked(9); } }
 
                 if root.music-playing && root.lyrics-on: Rectangle {
                     horizontal-stretch: 1; height: 46px;
@@ -379,12 +421,21 @@ export component IslandWindow inherits Window {
                     }
                 }
                 if root.music-playing && !root.lyrics-on: Text { text: "♪ " + root.song-title; color: #e2e8f0; font-size: 15px; font-weight: 700; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; horizontal-alignment: center; }
-                if root.music-playing: IconBtn { glyph: "❚❚"; active: true; accent: root.accent; clicked => { root.music-toggle(); } }
+                if root.music-playing && !root.compact: IconBtn { icon: "pause"; active: true; accent: root.accent; clicked => { root.music-toggle(); } }
 
-                Rectangle { width: 1px; height: 30px; background: #2c313a; y: 8px; }
+                if root.compact && root.music-playing: Rectangle {
+                    width: 30px; height: 46px;
+                    for k in [0.9, 1.7, 2.6, 1.3, 2.1]: Rectangle {
+                        property <float> level: 0.25 + 0.75 * abs(sin((root.arm * k + root.squash * (3 - k)) * 1rad));
+                        x: (k == 0.9 ? 0 : k == 1.7 ? 1 : k == 2.6 ? 2 : k == 1.3 ? 3 : 4) * 6px;
+                        width: 3px; height: 22px * self.level; y: (parent.height - self.height) / 2;
+                        border-radius: 2px; background: root.accent;
+                    }
+                }
+                if !root.compact: Rectangle { width: 1px; height: 30px; background: #2c313a; y: 8px; }
                 Text { text: root.clock; color: white; font-size: 19px; font-weight: 700; vertical-alignment: center; }
-                IconBtn { glyph: root.expanded ? "▴" : "▾"; accent: root.accent; clicked => { root.toggle-expand(); } }
-                IconBtn { glyph: "⚙"; accent: root.accent; clicked => { root.open-settings(); } }
+                if !root.compact: IconBtn { icon: root.expanded ? "up" : "down"; accent: root.accent; clicked => { root.toggle-expand(); } }
+                if !root.compact: IconBtn { icon: "gear"; accent: root.accent; clicked => { root.open-settings(); } }
             }
 
             // panel Home terbuka
@@ -405,9 +456,9 @@ export component IslandWindow inherits Window {
                         horizontal-stretch: 1; height: 112px; background: #171c23; border-radius: 18px;
                         VerticalLayout {
                             padding: 14px; spacing: 6px;
-                            HorizontalLayout { Text { text: "🔊 Volume Morph"; color: #e2e8f0; font-size: 14px; font-weight: 700; horizontal-stretch: 1; } Text { text: round(root.volume*100) + "%"; color: #94a3b8; font-size: 13px; } }
+                            HorizontalLayout { Text { text: "Volume Morph"; color: #e2e8f0; font-size: 14px; font-weight: 700; horizontal-stretch: 1; } Text { text: round(root.volume*100) + "%"; color: #94a3b8; font-size: 13px; } }
                             SliderC { value: root.volume; accent: root.accent; changed(v) => { root.volume-changed(v); } }
-                            HorizontalLayout { Text { text: "☀ Kecerahan"; color: #e2e8f0; font-size: 14px; font-weight: 700; horizontal-stretch: 1; } Text { text: round(root.brightness*100) + "%"; color: #94a3b8; font-size: 13px; } }
+                            HorizontalLayout { Text { text: "Kecerahan"; color: #e2e8f0; font-size: 14px; font-weight: 700; horizontal-stretch: 1; } Text { text: round(root.brightness*100) + "%"; color: #94a3b8; font-size: 13px; } }
                             SliderC { value: root.brightness; accent: #f59e0b; changed(v) => { root.brightness-changed(v); } }
                         }
                     }
@@ -415,7 +466,7 @@ export component IslandWindow inherits Window {
                         horizontal-stretch: 1; height: 112px; background: #171c23; border-radius: 18px;
                         VerticalLayout {
                             padding: 12px; spacing: 2px; alignment: center;
-                            Text { text: "🔋 Daya"; color: #e2e8f0; font-size: 14px; font-weight: 700; }
+                            Text { text: "Daya"; color: #e2e8f0; font-size: 14px; font-weight: 700; }
                             Text { text: root.battery-text; color: white; font-size: 26px; font-weight: 800; }
                             Text { text: root.charging ? "Sedang mengisi" : "Baterai laptop"; color: #94a3b8; font-size: 13px; }
                             Text { text: "☾ " + root.prayer-next; color: #5eead4; font-size: 12px; font-weight: 700; overflow: elide; }
@@ -426,9 +477,9 @@ export component IslandWindow inherits Window {
                 HorizontalLayout {
                     spacing: 8px;
                     Text { text: "Model:"; color: #94a3b8; font-size: 13px; font-weight: 700; vertical-alignment: center; }
-                    PillBtn { label: "▔ Notch"; bg: #1f2937; fg: #e2e8f0; active: root.mode == 0; clicked => { root.model-pick(0); } }
-                    PillBtn { label: "◉ Dynamic"; bg: #1f2937; fg: #e2e8f0; active: root.mode == 1; clicked => { root.model-pick(1); } }
-                    PillBtn { label: "🫧 Gelembung"; bg: #1f2937; fg: #e2e8f0; active: root.mode == 2; clicked => { root.model-pick(2); } }
+                    PillBtn { label: "Notch"; bg: #1f2937; fg: #e2e8f0; active: root.mode == 0; clicked => { root.model-pick(0); } }
+                    PillBtn { label: "Dynamic"; bg: #1f2937; fg: #e2e8f0; active: root.mode == 1; clicked => { root.model-pick(1); } }
+                    PillBtn { label: "Gelembung"; bg: #1f2937; fg: #e2e8f0; active: root.mode == 2; clicked => { root.model-pick(2); } }
                     PillBtn { label: root.always-show-music ? "♪ Selalu tampil: ON" : "♪ Selalu tampil: OFF"; bg: #1f2937; fg: #e2e8f0; active: root.always-show-music; clicked => { root.toggle-always-show(); } }
                 }
                 if root.song-title != "": Text { text: "♪ " + root.song-title; color: #cbd5e1; font-size: 14px; overflow: elide; }
@@ -436,14 +487,14 @@ export component IslandWindow inherits Window {
                 HorizontalLayout {
                     spacing: 10px;
                     PillBtn { label: root.music-playing ? "❚❚ Jeda Musik" : "▶ Putar Musik Demo"; clicked => { root.music-toggle(); } }
-                    PillBtn { label: "📱 Kirim File (QR)"; bg: #1f2937; fg: #e2e8f0; clicked => { root.icon-clicked(9); } }
-                    PillBtn { label: "⚙ Pengaturan"; bg: #f97316; fg: white; clicked => { root.open-settings(); } }
+                    PillBtn { label: "Kirim File (QR)"; bg: #1f2937; fg: #e2e8f0; clicked => { root.icon-clicked(9); } }
+                    PillBtn { label: "Pengaturan"; bg: #f97316; fg: white; clicked => { root.open-settings(); } }
                 }
             }
 
             if root.reminder != 0: HorizontalLayout {
                 spacing: 14px; padding: 6px;
-                Mascot { width: 190px; height: 190px; mood: root.mood; accent: root.accent; style: root.mascot-style;
+                Mascot { width: 130px; height: 130px; mood: root.mood; accent: root.accent; style: root.mascot-style;
                     squash: root.squash; breath: root.breath; blink: root.blink; eye-x: root.eye-x; eye-y: root.eye-y; prop: root.prop; arm: root.arm; yawn: root.yawn; }
                 VerticalLayout {
                     spacing: 10px; alignment: center; horizontal-stretch: 1;
@@ -462,15 +513,13 @@ export component IslandWindow inherits Window {
 
 // ---------------- JENDELA PENGATURAN (halaman sendiri) ----------------
 component MenuItem inherits Rectangle {
-    in property <string> glyph; in property <string> label; in property <bool> active;
+    in property <string> icon; in property <string> label; in property <bool> active;
     callback clicked();
-    height: 44px; border-radius: 12px;
+    height: 42px; border-radius: 12px;
     background: root.active ? #134e4a : (ta.has-hover ? #1c2129 : transparent);
-    HorizontalLayout {
-        padding-left: 14px; spacing: 12px; alignment: start;
-        Text { text: root.glyph; color: root.active ? #5eead4 : #94a3b8; font-size: 17px; vertical-alignment: center; }
-        Text { text: root.label; color: root.active ? white : #cbd5e1; font-size: 15px; font-weight: root.active ? 700 : 400; vertical-alignment: center; }
-    }
+    animate background { duration: 160ms; }
+    Icon { x: 14px; y: 11px; name: root.icon; tint: root.active ? #5eead4 : #94a3b8; }
+    Text { x: 46px; height: parent.height; text: root.label; color: root.active ? white : #cbd5e1; font-size: 14px; font-weight: root.active ? 700 : 500; vertical-alignment: center; }
     ta := TouchArea { clicked => { root.clicked(); } }
 }
 
@@ -504,7 +553,7 @@ export component SettingsWindow inherits Window {
     title: "Pengaturan Morph";
     no-frame: true;
     background: transparent;
-    width: 960px; height: 680px;
+    preferred-width: 960px; preferred-height: 680px;
 
     in-out property <int> page: 0;
     in property <bool> mac-window: false;
@@ -572,6 +621,8 @@ export component SettingsWindow inherits Window {
     callback slider(string, float);
     callback action(string);
     callback accent-pick(color);
+    callback body-pick(color);
+    in property <float> body-hue: 0;
 
     Rectangle {
         width: parent.width; height: parent.height;
@@ -581,8 +632,13 @@ export component SettingsWindow inherits Window {
         VerticalLayout {
             Rectangle {
                 height: 52px;
+                TouchArea {
+                    property <length> down-x; property <length> down-y; property <bool> dragged;
+                    pointer-event(e) => { if (e.kind == PointerEventKind.down) { self.down-x = self.mouse-x; self.down-y = self.mouse-y; self.dragged = false; root.drag-start(self.mouse-x, self.mouse-y); } }
+                    moved => { if (abs(self.mouse-x - self.down-x) + abs(self.mouse-y - self.down-y) > 4px) { self.dragged = true; } if (self.dragged) { root.drag-move(self.mouse-x, self.mouse-y); } }
+                }
                 HorizontalLayout {
-                    padding-left: 16px; padding-right: 12px; spacing: 10px; alignment: start;
+                    padding-left: 16px; padding-right: 12px; spacing: 10px;
                     if root.mac-window: HorizontalLayout {
                         spacing: 8px; alignment: center;
                         Rectangle { width: 15px; height: 15px; border-radius: 8px; background: #ff5f57; y: 18px; TouchArea { clicked => { root.close-win(); } } }
@@ -593,13 +649,8 @@ export component SettingsWindow inherits Window {
                     Text { text: "Morph"; color: white; font-size: 19px; font-weight: 800; vertical-alignment: center; }
                     Text { text: "Pengaturan"; color: #94a3b8; font-size: 15px; vertical-alignment: center; }
                     Rectangle { horizontal-stretch: 1; }
-                    if !root.mac-window: IconBtn { glyph: "−"; clicked => { root.minimize-win(); } }
-                    if !root.mac-window: IconBtn { glyph: "✕"; clicked => { root.close-win(); } }
-                }
-                TouchArea {
-                    property <length> down-x; property <length> down-y; property <bool> dragged;
-                    pointer-event(e) => { if (e.kind == PointerEventKind.down) { self.down-x = self.mouse-x; self.down-y = self.mouse-y; self.dragged = false; root.drag-start(self.mouse-x, self.mouse-y); } }
-                    moved => { if (abs(self.mouse-x - self.down-x) + abs(self.mouse-y - self.down-y) > 4px) { self.dragged = true; } if (self.dragged) { root.drag-move(self.mouse-x, self.mouse-y); } }
+                    if !root.mac-window: VerticalLayout { alignment: center; IconBtn { icon: "minus"; clicked => { root.minimize-win(); } } }
+                    if !root.mac-window: VerticalLayout { alignment: center; IconBtn { icon: "close"; danger: true; clicked => { root.close-win(); } } }
                 }
             }
             Rectangle { height: 1px; background: #232830; }
@@ -609,23 +660,25 @@ export component SettingsWindow inherits Window {
                     width: 208px; background: #11151b;
                     VerticalLayout {
                         padding: 14px; spacing: 6px; alignment: start;
-                        MenuItem { glyph: "⚙"; label: "Umum"; active: root.page == 0; clicked => { root.nav(0); } }
-                        MenuItem { glyph: "♪"; label: "Musik"; active: root.page == 1; clicked => { root.nav(1); } }
-                        MenuItem { glyph: "🔔"; label: "Pengingat"; active: root.page == 2; clicked => { root.nav(2); } }
-                        MenuItem { glyph: "🐾"; label: "Maskot"; active: root.page == 3; clicked => { root.nav(3); } }
-                        MenuItem { glyph: "📱"; label: "Kirim File"; active: root.page == 4; clicked => { root.nav(4); } }
-                        MenuItem { glyph: "▭"; label: "Tampilan"; active: root.page == 5; clicked => { root.nav(5); } }
+                        MenuItem { icon: "gear"; label: "Umum"; active: root.page == 0; clicked => { root.nav(0); } }
+                        MenuItem { icon: "music"; label: "Musik"; active: root.page == 1; clicked => { root.nav(1); } }
+                        MenuItem { icon: "bell"; label: "Pengingat"; active: root.page == 2; clicked => { root.nav(2); } }
+                        MenuItem { icon: "face"; label: "Maskot"; active: root.page == 3; clicked => { root.nav(3); } }
+                        MenuItem { icon: "send"; label: "Kirim File"; active: root.page == 4; clicked => { root.nav(4); } }
+                        MenuItem { icon: "monitor"; label: "Tampilan"; active: root.page == 5; clicked => { root.nav(5); } }
                         Rectangle { vertical-stretch: 1; }
                         Mascot { width: 110px; height: 110px; mood: root.mood; accent: root.accent; style: root.mascot-style;
                             squash: root.squash; breath: root.breath; blink: root.blink; eye-x: root.eye-x; eye-y: root.eye-y; prop: root.prop; arm: root.arm; yawn: root.yawn; }
-                        Text { text: "Morph v" + root.version + " · MIT © Qin Mu 2026"; color: #64748b; font-size: 11px; wrap: word-wrap; }
+                        Text { text: "Morph v" + root.version + " · MIT © Fathul 2026"; color: #64748b; font-size: 11px; wrap: word-wrap; }
                     }
                 }
                 Rectangle { width: 1px; background: #232830; }
 
-                Rectangle {
+                Flickable {
                     horizontal-stretch: 1;
-                    VerticalLayout {
+                    viewport-height: max(self.height, pages.preferred-height);
+                    pages := VerticalLayout {
+                        width: parent.width;
                         padding: 22px; spacing: 12px; alignment: start;
 
                         if root.page == 0: VerticalLayout {
@@ -642,9 +695,9 @@ export component SettingsWindow inherits Window {
                                 if root.update-progress >= 0: Rectangle { height: 8px; border-radius: 4px; background: #2c313a;
                                     Rectangle { x: 0; width: parent.width * root.update-progress; height: parent.height; border-radius: 4px; background: #14b8a6; } }
                                 HorizontalLayout { spacing: 10px;
-                                    PillBtn { label: "🔄 Cek Pembaruan"; clicked => { root.action("check-update"); } }
-                                    if root.update-available && !root.update-downloaded: PillBtn { label: "⬇ Unduh Pembaruan"; bg: #f97316; fg: white; clicked => { root.action("download-update"); } }
-                                    if root.update-downloaded: PillBtn { label: "✓ Pasang Sekarang"; bg: #22c55e; fg: white; clicked => { root.action("install-update"); } }
+                                    PillBtn { label: "Cek Pembaruan"; clicked => { root.action("check-update"); } }
+                                    if root.update-available && !root.update-downloaded: PillBtn { label: "Unduh Pembaruan"; bg: #f97316; fg: white; clicked => { root.action("download-update"); } }
+                                    if root.update-downloaded: PillBtn { label: "Pasang Sekarang"; bg: #22c55e; fg: white; clicked => { root.action("install-update"); } }
                                 }
                             } }
                             Card { height: 64px; VerticalLayout { padding: 12px; spacing: 2px;
@@ -660,7 +713,7 @@ export component SettingsWindow inherits Window {
                             ToggleRow { title: "Selalu tampil saat musik diputar"; desc: "OFF = island sembunyi (peek), hanya muncul sebentar saat ganti lagu"; on: root.always-show-music; toggled(v) => { root.toggle("always-show-music", v); } }
                             ToggleRow { title: "Lirik karaoke"; desc: "Sorot kata yang sedang dinyanyikan di kapsul"; on: root.lyrics-on; toggled(v) => { root.toggle("lyrics", v); } }
                             Card { height: 76px; VerticalLayout { padding: 14px; spacing: 4px; Text { text: root.song-title; color: white; font-size: 16px; font-weight: 700; overflow: elide; } Text { text: root.music-playing ? "Sedang diputar" : "Jeda / berhenti"; color: #5eead4; font-size: 13px; } } }
-                            HorizontalLayout { spacing: 10px; PillBtn { label: "📂 Buka File Audio"; clicked => { root.action("open-audio"); } } PillBtn { label: root.music-playing ? "❚❚ Jeda" : "▶ Putar Demo + Lirik"; bg: #f97316; fg: white; clicked => { root.action("music-toggle"); } } }
+                            HorizontalLayout { spacing: 10px; PillBtn { label: "Buka File Audio"; clicked => { root.action("open-audio"); } } PillBtn { label: root.music-playing ? "❚❚ Jeda" : "▶ Putar Demo + Lirik"; bg: #f97316; fg: white; clicked => { root.action("music-toggle"); } } }
                             Card { height: 76px; VerticalLayout { padding: 14px; spacing: 6px; Text { text: "Volume Morph"; color: white; font-size: 15px; font-weight: 700; } SliderC { value: root.volume; accent: root.accent; changed(v) => { root.slider("volume", v); } } } }
                             Text { text: "Tips: taruh file .lrc dengan nama sama di samping file audio untuk lirik sinkron asli."; color: #64748b; font-size: 13px; wrap: word-wrap; }
                         }
@@ -671,13 +724,13 @@ export component SettingsWindow inherits Window {
                             HorizontalLayout {
                                 spacing: 12px;
                                 Card { horizontal-stretch: 1; height: 168px; VerticalLayout { padding: 16px; spacing: 8px;
-                                    HorizontalLayout { Text { text: "💧 Minum"; color: white; font-size: 17px; font-weight: 800; horizontal-stretch: 1; } ToggleC { on: root.drink-on; toggled(v) => { root.toggle("drink", v); } } }
+                                    HorizontalLayout { Text { text: "Minum"; color: white; font-size: 17px; font-weight: 800; horizontal-stretch: 1; } ToggleC { on: root.drink-on; toggled(v) => { root.toggle("drink", v); } } }
                                     Text { text: "Maskot menyodorkan gelas air sampai kamu klik centang."; color: #94a3b8; font-size: 13px; wrap: word-wrap; }
                                     Stepper { value: "Setiap " + root.drink-min + " mnt"; minus => { root.step("drink", -5); } plus => { root.step("drink", 5); } }
                                     PillBtn { label: "Uji Sekarang"; clicked => { root.action("test-drink"); } }
                                 } }
                                 Card { horizontal-stretch: 1; height: 168px; VerticalLayout { padding: 16px; spacing: 8px;
-                                    HorizontalLayout { Text { text: "🏃 Gerak"; color: white; font-size: 17px; font-weight: 800; horizontal-stretch: 1; } ToggleC { on: root.move-on; toggled(v) => { root.toggle("move", v); } } }
+                                    HorizontalLayout { Text { text: "Gerak"; color: white; font-size: 17px; font-weight: 800; horizontal-stretch: 1; } ToggleC { on: root.move-on; toggled(v) => { root.toggle("move", v); } } }
                                     Text { text: "Maskot merenggangkan badan, ikuti dia lalu klik centang."; color: #94a3b8; font-size: 13px; wrap: word-wrap; }
                                     Stepper { value: "Setiap " + root.move-min + " mnt"; minus => { root.step("move", -5); } plus => { root.step("move", 5); } }
                                     PillBtn { label: "Uji Sekarang"; clicked => { root.action("test-move"); } }
@@ -686,13 +739,13 @@ export component SettingsWindow inherits Window {
                             HorizontalLayout {
                                 spacing: 12px;
                                 Card { horizontal-stretch: 1.3; height: 196px; VerticalLayout { padding: 16px; spacing: 8px;
-                                    HorizontalLayout { Text { text: "☾ Shalat"; color: white; font-size: 17px; font-weight: 800; horizontal-stretch: 1; } ToggleC { on: root.prayer-on; toggled(v) => { root.toggle("prayer", v); } } }
+                                    HorizontalLayout { Text { text: "Shalat"; color: white; font-size: 17px; font-weight: 800; horizontal-stretch: 1; } ToggleC { on: root.prayer-on; toggled(v) => { root.toggle("prayer", v); } } }
                                     Text { text: "Berikutnya: " + root.prayer-next; color: #5eead4; font-size: 15px; font-weight: 700; }
                                     Text { text: root.prayer-list; color: #94a3b8; font-size: 13px; wrap: word-wrap; }
-                                    HorizontalLayout { spacing: 10px; PillBtn { label: "📍 " + root.city; bg: #1f2937; fg: #e2e8f0; clicked => { root.cycle("city"); } } PillBtn { label: "Uji Adzan"; bg: #f97316; fg: white; clicked => { root.action("test-prayer"); } } }
+                                    HorizontalLayout { spacing: 10px; PillBtn { label: "" + root.city; bg: #1f2937; fg: #e2e8f0; clicked => { root.cycle("city"); } } PillBtn { label: "Uji Adzan"; bg: #f97316; fg: white; clicked => { root.action("test-prayer"); } } }
                                 } }
                                 Card { horizontal-stretch: 1; height: 196px; VerticalLayout { padding: 16px; spacing: 8px;
-                                    Text { text: "⏰ Tunda"; color: white; font-size: 17px; font-weight: 800; }
+                                    Text { text: "Tunda"; color: white; font-size: 17px; font-weight: 800; }
                                     Text { text: "Kalau klik Tunda, maskot mengingatkan lagi setelah:"; color: #94a3b8; font-size: 13px; wrap: word-wrap; }
                                     Stepper { value: root.snooze-min + " menit"; minus => { root.step("snooze", -1); } plus => { root.step("snooze", 1); } }
                                 } }
@@ -720,12 +773,34 @@ export component SettingsWindow inherits Window {
                                 spacing: 12px;
                                 Card { horizontal-stretch: 1; height: 68px; HorizontalLayout { padding: 14px; Text { text: "Suara Maskot"; color: white; font-size: 15px; font-weight: 700; horizontal-stretch: 1; vertical-alignment: center; } ToggleC { on: root.mascot-sound; toggled(v) => { root.toggle("sound", v); } } } }
                                 Card { horizontal-stretch: 1; height: 68px; HorizontalLayout { padding: 14px; spacing: 10px; Text { text: "Warna Aksen"; color: white; font-size: 15px; font-weight: 700; horizontal-stretch: 1; vertical-alignment: center; }
-                                    Rectangle { width: 30px; height: 30px; border-radius: 15px; background: #14b8a6; y: 5px; TouchArea { clicked => { root.accent-pick(#14b8a6); } } }
-                                    Rectangle { width: 30px; height: 30px; border-radius: 15px; background: #f97316; y: 5px; TouchArea { clicked => { root.accent-pick(#f97316); } } }
-                                    Rectangle { width: 30px; height: 30px; border-radius: 15px; background: #ef4444; y: 5px; TouchArea { clicked => { root.accent-pick(#ef4444); } } }
-                                    Rectangle { width: 30px; height: 30px; border-radius: 15px; background: #38bdf8; y: 5px; TouchArea { clicked => { root.accent-pick(#38bdf8); } } }
+                                        Rectangle { width: 30px; height: 30px; border-radius: 15px; background: #14b8a6; border-width: root.accent == #14b8a6 ? 3px : 1px; border-color: root.accent == #14b8a6 ? white : #ffffff33; TouchArea { clicked => { root.accent-pick(#14b8a6); } } }
+                                        Rectangle { width: 30px; height: 30px; border-radius: 15px; background: #f97316; border-width: root.accent == #f97316 ? 3px : 1px; border-color: root.accent == #f97316 ? white : #ffffff33; TouchArea { clicked => { root.accent-pick(#f97316); } } }
+                                        Rectangle { width: 30px; height: 30px; border-radius: 15px; background: #ef4444; border-width: root.accent == #ef4444 ? 3px : 1px; border-color: root.accent == #ef4444 ? white : #ffffff33; TouchArea { clicked => { root.accent-pick(#ef4444); } } }
+                                        Rectangle { width: 30px; height: 30px; border-radius: 15px; background: #38bdf8; border-width: root.accent == #38bdf8 ? 3px : 1px; border-color: root.accent == #38bdf8 ? white : #ffffff33; TouchArea { clicked => { root.accent-pick(#38bdf8); } } }
                                 } }
                             }
+                            Card { height: 108px; VerticalLayout { padding: 14px; spacing: 10px;
+                                HorizontalLayout { spacing: 10px;
+                                    Text { text: "Warna Maskot"; color: white; font-size: 15px; font-weight: 700; horizontal-stretch: 1; vertical-alignment: center; }
+                                        Rectangle { width: 30px; height: 30px; border-radius: 15px; background: #262c35; border-width: Skin.body == #262c35 ? 3px : 1px; border-color: Skin.body == #262c35 ? white : #ffffff33; TouchArea { clicked => { root.body-pick(#262c35); } } }
+                                        Rectangle { width: 30px; height: 30px; border-radius: 15px; background: #0f766e; border-width: Skin.body == #0f766e ? 3px : 1px; border-color: Skin.body == #0f766e ? white : #ffffff33; TouchArea { clicked => { root.body-pick(#0f766e); } } }
+                                        Rectangle { width: 30px; height: 30px; border-radius: 15px; background: #1d4ed8; border-width: Skin.body == #1d4ed8 ? 3px : 1px; border-color: Skin.body == #1d4ed8 ? white : #ffffff33; TouchArea { clicked => { root.body-pick(#1d4ed8); } } }
+                                        Rectangle { width: 30px; height: 30px; border-radius: 15px; background: #6d28d9; border-width: Skin.body == #6d28d9 ? 3px : 1px; border-color: Skin.body == #6d28d9 ? white : #ffffff33; TouchArea { clicked => { root.body-pick(#6d28d9); } } }
+                                        Rectangle { width: 30px; height: 30px; border-radius: 15px; background: #be185d; border-width: Skin.body == #be185d ? 3px : 1px; border-color: Skin.body == #be185d ? white : #ffffff33; TouchArea { clicked => { root.body-pick(#be185d); } } }
+                                        Rectangle { width: 30px; height: 30px; border-radius: 15px; background: #b91c1c; border-width: Skin.body == #b91c1c ? 3px : 1px; border-color: Skin.body == #b91c1c ? white : #ffffff33; TouchArea { clicked => { root.body-pick(#b91c1c); } } }
+                                        Rectangle { width: 30px; height: 30px; border-radius: 15px; background: #c2560f; border-width: Skin.body == #c2560f ? 3px : 1px; border-color: Skin.body == #c2560f ? white : #ffffff33; TouchArea { clicked => { root.body-pick(#c2560f); } } }
+                                        Rectangle { width: 30px; height: 30px; border-radius: 15px; background: #a8956a; border-width: Skin.body == #a8956a ? 3px : 1px; border-color: Skin.body == #a8956a ? white : #ffffff33; TouchArea { clicked => { root.body-pick(#a8956a); } } }
+                                }
+                                Rectangle {
+                                    height: 22px;
+                                    Rectangle { y: 6px; height: 10px; border-radius: 5px; background: @linear-gradient(90deg, #b83d3d 0%, #b8b83d 17%, #3db83d 33%, #3db8b8 50%, #3d3db8 67%, #b83db8 83%, #b83d3d 100%); }
+                                    Rectangle { x: (parent.width - self.width) * root.body-hue; y: 1px; width: 20px; height: 20px; border-radius: 10px; background: Skin.body; border-width: 3px; border-color: white; }
+                                    TouchArea {
+                                        moved => { if (self.pressed) { root.slider("hue", clamp(self.mouse-x / self.width, 0, 1)); } }
+                                        clicked => { root.slider("hue", clamp(self.mouse-x / self.width, 0, 1)); }
+                                    }
+                                }
+                            } }
                         }
 
                         if root.page == 4: VerticalLayout {
@@ -740,8 +815,8 @@ export component SettingsWindow inherits Window {
                                     Card { height: 80px; VerticalLayout { padding: 14px; spacing: 4px; Text { text: "Alamat (kalau QR tidak terbaca):"; color: #94a3b8; font-size: 13px; } Text { text: root.qr-url; color: #5eead4; font-size: 15px; font-weight: 700; wrap: word-wrap; } } }
                                     Card { height: 80px; VerticalLayout { padding: 14px; spacing: 4px; Text { text: root.qr-status; color: white; font-size: 14px; font-weight: 700; wrap: word-wrap; } Text { text: root.last-file; color: #94a3b8; font-size: 12px; wrap: word-wrap; } } }
                                     HorizontalLayout { spacing: 10px;
-                                        PillBtn { label: "🔄 QR / Token Baru"; bg: #f97316; fg: white; clicked => { root.action("new-qr"); } }
-                                        PillBtn { label: "📂 Folder Unduhan"; bg: #1f2937; fg: #e2e8f0; clicked => { root.action("open-downloads"); } }
+                                        PillBtn { label: "QR / Token Baru"; bg: #f97316; fg: white; clicked => { root.action("new-qr"); } }
+                                        PillBtn { label: "Folder Unduhan"; bg: #1f2937; fg: #e2e8f0; clicked => { root.action("open-downloads"); } }
                                     }
                                 }
                             }
@@ -755,15 +830,15 @@ export component SettingsWindow inherits Window {
                             HorizontalLayout {
                                 spacing: 12px;
                                 Card { horizontal-stretch: 1; height: 118px; border-color: root.model == 0 ? #14b8a6 : #232830; border-width: root.model == 0 ? 2px : 1px;
-                                    VerticalLayout { padding: 14px; spacing: 6px; Text { text: "▔ Notch"; color: white; font-size: 17px; font-weight: 800; } Text { text: "Kapsul menempel rata di tepi atas layar. Auto-hide jadi peek kecil."; color: #94a3b8; font-size: 13px; wrap: word-wrap; } }
+                                    VerticalLayout { padding: 14px; spacing: 6px; Text { text: "Notch"; color: white; font-size: 17px; font-weight: 800; } Text { text: "Kapsul menempel rata di tepi atas layar. Auto-hide jadi peek kecil."; color: #94a3b8; font-size: 13px; wrap: word-wrap; } }
                                     TouchArea { clicked => { root.action("model-notch"); } }
                                 }
                                 Card { horizontal-stretch: 1; height: 118px; border-color: root.model == 1 ? #14b8a6 : #232830; border-width: root.model == 1 ? 2px : 1px;
-                                    VerticalLayout { padding: 14px; spacing: 6px; Text { text: "◉ Dynamic"; color: white; font-size: 17px; font-weight: 800; } Text { text: "Kapsul melayang dekat atas, tidak menempel, bisa digeser."; color: #94a3b8; font-size: 13px; wrap: word-wrap; } }
+                                    VerticalLayout { padding: 14px; spacing: 6px; Text { text: "Dynamic"; color: white; font-size: 17px; font-weight: 800; } Text { text: "Kapsul melayang dekat atas, tidak menempel, bisa digeser."; color: #94a3b8; font-size: 13px; wrap: word-wrap; } }
                                     TouchArea { clicked => { root.action("model-dynamic"); } }
                                 }
                                 Card { horizontal-stretch: 1; height: 118px; border-color: root.model == 2 ? #14b8a6 : #232830; border-width: root.model == 2 ? 2px : 1px;
-                                    VerticalLayout { padding: 14px; spacing: 6px; Text { text: "🫧 Gelembung"; color: white; font-size: 17px; font-weight: 800; } Text { text: "Hanya maskot dalam gelembung kaca. Sentuh → kapsul menempel; idle → gelembung lagi."; color: #94a3b8; font-size: 13px; wrap: word-wrap; } }
+                                    VerticalLayout { padding: 14px; spacing: 6px; Text { text: "Gelembung"; color: white; font-size: 17px; font-weight: 800; } Text { text: "Hanya maskot dalam gelembung kaca. Sentuh → kapsul menempel; idle → gelembung lagi."; color: #94a3b8; font-size: 13px; wrap: word-wrap; } }
                                     TouchArea { clicked => { root.action("model-bubble"); } }
                                 }
                             }
@@ -793,7 +868,7 @@ export component MacBarWindow inherits Window {
     Rectangle {
         width: parent.width; height: parent.height; background: #11151bd9;
         HorizontalLayout {
-            padding-left: 16px; padding-right: 16px; spacing: 4px; alignment: start;
+            padding-left: 16px; padding-right: 16px; spacing: 4px;
             Rectangle { width: 34px; height: 30px; Text { text: "●"; color: white; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.menu-clicked(0); } } }
             Rectangle { width: 62px; height: 30px; Text { text: "Morph"; color: white; font-size: 14px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.menu-clicked(0); } } }
             Rectangle { width: 48px; height: 30px; Text { text: "File"; color: #cbd5e1; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.menu-clicked(1); } } }
@@ -801,7 +876,7 @@ export component MacBarWindow inherits Window {
             Rectangle { width: 86px; height: 30px; Text { text: "Pengingat"; color: #cbd5e1; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.menu-clicked(3); } } }
             Rectangle { width: 80px; height: 30px; Text { text: "Tampilan"; color: #cbd5e1; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; } TouchArea { clicked => { root.menu-clicked(4); } } }
             Rectangle { horizontal-stretch: 1; }
-            Text { text: "🔋 " + root.battery-text + "   " + root.date-str + "  " + root.clock; color: #e2e8f0; font-size: 13px; vertical-alignment: center; }
+            Text { text: "Baterai " + root.battery-text + "   " + root.date-str + "  " + root.clock; color: #e2e8f0; font-size: 13px; vertical-alignment: center; }
         }
     }
 }
@@ -816,27 +891,30 @@ export component MacDockWindow inherits Window {
 
     if root.peek: Rectangle {
         width: parent.width; height: parent.height;
-        Rectangle { x: parent.width*0.30; y: 2px; width: parent.width*0.40; height: 6px; border-radius: 3px; background: #ffffff44; }
+        background: #1c2129;
+        Rectangle { x: parent.width*0.30; y: 4px; width: parent.width*0.40; height: 6px; border-radius: 3px; background: #ffffff44; }
         TouchArea { changed has-hover => { root.hover-changed(self.has-hover); } clicked => { root.hover-changed(true); } }
     }
     if !root.peek: Rectangle {
         width: parent.width; height: parent.height;
         TouchArea { changed has-hover => { root.hover-changed(self.has-hover); } }
         Rectangle {
-            x: 8px; y: 8px; width: parent.width - 16px; height: parent.height - 14px;
+            x: 0px; y: 0px; width: parent.width; height: parent.height;
             background: #1c2129cc; border-radius: 22px; border-width: 1px; border-color: #ffffff33;
             drop-shadow-blur: 20px; drop-shadow-color: #00000066; drop-shadow-offset-y: 4px;
             HorizontalLayout {
-                padding: 10px; spacing: 10px; alignment: center;
-                for glyph[i] in ["😀", "🧭", "📁", "✉️", "🗺️", "🖼️", "🎵", "📺", "⚙️", "🗑️"]: Rectangle {
+                padding-left: 10px; padding-right: 10px; padding-top: 18px; spacing: 10px; alignment: center;
+                for app[i] in [
+                    { i: "face", c: #0ea5e9 }, { i: "globe", c: #2563eb }, { i: "folder", c: #0891b2 }, { i: "mail", c: #3b82f6 }, { i: "map", c: #16a34a },
+                    { i: "image", c: #db2777 }, { i: "music", c: #e11d48 }, { i: "tv", c: #334155 }, { i: "gear", c: #64748b }, { i: "trash", c: #475569 }]: Rectangle {
                     width: ta.has-hover ? 60px : 46px; height: ta.has-hover ? 60px : 46px;
-                    y: ta.has-hover ? -12px : 2px;
+                    y: ta.has-hover ? 12px : 21px;
                     border-radius: 14px;
-                    background: ta.has-hover ? #2c3442 : #232a35;
+                    background: @linear-gradient(180deg, app.c.brighter(25%) 0%, app.c 100%);
                     animate width { duration: 160ms; easing: ease-out; }
                     animate height { duration: 160ms; easing: ease-out; }
                     animate y { duration: 160ms; easing: ease-out; }
-                    Text { text: glyph; font-size: ta.has-hover ? 32px : 24px; horizontal-alignment: center; vertical-alignment: center; }
+                    Icon { name: app.i; tint: white; width: parent.width * 0.58; height: self.width; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; stroke-width: 2px; }
                     if root.running[i]: Rectangle { x: parent.width/2 - 3px; y: parent.height + 3px; width: 6px; height: 6px; border-radius: 3px; background: #e2e8f0; }
                     ta := TouchArea { clicked => { root.dock-clicked(i); } }
                 }
